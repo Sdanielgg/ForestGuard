@@ -1,0 +1,286 @@
+{
+  "nodes": [
+    {
+      "id": "NO_01",
+      "title": "Escolher o plano de prevenção",
+      "text": "A Dra. Clara apresenta as opções de prevenção antes do verão.",
+      "nextNode": "NO_02",
+      "choices": [
+        {
+          "id": "A",
+          "label": "Fazer limpeza intensiva",
+          "cost": 25,
+          "planId": "intensive_clearing",
+          "effects": {
+            "fireRisk": -20,
+            "biodiversity": -10,
+            "communityTrust": 5
+          }
+        },
+        {
+          "id": "B",
+          "label": "Aplicar gestão em mosaico",
+          "cost": 35,
+          "planId": "mosaic",
+          "effects": {
+            "fireRisk": -10,
+            "biodiversity": 5,
+            "resilience": 10
+          }
+        },
+        {
+          "id": "C",
+          "label": "Adiar a intervenção",
+          "cost": 0,
+          "planId": "delay",
+          "effects": {
+            "fireRisk": 5,
+            "communityTrust": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "NO_02",
+      "title": "Preparar zonas críticas",
+      "text": "A Dra. Clara e o Sr. Manuel discutem a gestão da vegetação entre os campos e a encosta.",
+      "nextNode": "NO_03",
+      "choices": [
+        {
+          "id": "A",
+          "label": "Criar faixas de proteção",
+          "cost": 20,
+          "effects": {
+            "fireRisk": -15,
+            "biodiversity": -5,
+            "communityTrust": 5
+          }
+        },
+        {
+          "id": "B",
+          "label": "Apoiar o pastoreio orientado",
+          "cost": 15,
+          "effects": {
+            "fireRisk": -10,
+            "communityTrust": 5,
+            "resilience": 5
+          }
+        },
+        {
+          "id": "C",
+          "label": "Manter o plano atual",
+          "cost": 0,
+          "effects": {
+            "fireRisk": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "NO_03",
+      "title": "Responder aos moradores",
+      "text": "A Dona Maria pede mais proteção junto às habitações.",
+      "nextNode": "NO_04",
+      "choices": [
+        {
+          "id": "A",
+          "label": "Reforçar a faixa junto às casas",
+          "cost": 20,
+          "effects": {
+            "fireRisk": -12,
+            "biodiversity": -5,
+            "communityTrust": 15
+          }
+        },
+        {
+          "id": "B",
+          "label": "Organizar vigilância comunitária",
+          "cost": 10,
+          "effects": {
+            "fireRisk": -5,
+            "communityTrust": 10
+          }
+        },
+        {
+          "id": "C",
+          "label": "Limitar a resposta a avisos",
+          "cost": 0,
+          "effects": {
+            "fireRisk": 5,
+            "communityTrust": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "NO_04",
+      "title": "Gerir a zona rural",
+      "text": "O Sr. Manuel pede melhores acessos e o Tiago propõe recuperar a vegetação nativa.",
+      "nextNode": "NO_05",
+      "choices": [
+        {
+          "id": "A",
+          "label": "Restaurar vegetação nativa",
+          "cost": 20,
+          "effects": {
+            "biodiversity": 15,
+            "resilience": 10
+          }
+        },
+        {
+          "id": "B",
+          "label": "Manter os acessos rurais",
+          "cost": 10,
+          "effects": {
+            "fireRisk": -5,
+            "communityTrust": 5
+          }
+        },
+        {
+          "id": "C",
+          "label": "Adiar a intervenção na zona rural",
+          "cost": 0,
+          "effects": {
+            "biodiversity": -5,
+            "communityTrust": -5,
+            "resilience": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "NO_05",
+      "title": "Atuar durante a seca",
+      "text": "A seca chegou à Serra de Valverde. As decisões anteriores começam a revelar as suas consequências.",
+      "nextNode": "NO_06",
+      "choices": [
+        {
+          "id": "A",
+          "label": "Reforçar pontos de água e vigilância preventiva",
+          "cost": 20,
+          "effects": {
+            "fireRisk": -12,
+            "communityTrust": 5,
+            "resilience": 5
+          }
+        },
+        {
+          "id": "B",
+          "label": "Mobilizar patrulhas comunitárias e monitorização",
+          "cost": 10,
+          "effects": {
+            "fireRisk": -8,
+            "communityTrust": 10
+          }
+        },
+        {
+          "id": "C",
+          "label": "Manter apenas alerta passivo",
+          "cost": 0,
+          "effects": {
+            "fireRisk": 8,
+            "resilience": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "NO_06",
+      "title": "Tomar a última decisão",
+      "text": "O vento ganha força e resta decidir onde concentrar os meios disponíveis.",
+      "nextNode": null,
+      "choices": [
+        {
+          "id": "A",
+          "label": "Mobilizar equipas junto às aldeias",
+          "cost": 20,
+          "effects": {
+            "fireRisk": -15,
+            "communityTrust": 10
+          }
+        },
+        {
+          "id": "B",
+          "label": "Proteger a floresta nativa",
+          "cost": 10,
+          "effects": {
+            "fireRisk": -8,
+            "biodiversity": 5,
+            "resilience": 5
+          }
+        },
+        {
+          "id": "C",
+          "label": "Manter os meios disponíveis",
+          "cost": 0,
+          "effects": {
+            "fireRisk": 5,
+            "communityTrust": -5
+          }
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "Q_01",
+      "question": "Porque é importante preparar a floresta antes do verão?",
+      "answers": [
+        {
+          "id": "A",
+          "label": "Porque elimina completamente o risco de incêndio."
+        },
+        {
+          "id": "B",
+          "label": "Porque ajuda a reduzir o risco e a preparar a floresta para condições adversas."
+        },
+        {
+          "id": "C",
+          "label": "Porque torna desnecessária a vigilância durante o verão."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanation": "A prevenção reduz o risco e ajuda a preparar a floresta, mas não elimina a necessidade de vigilância."
+    },
+    {
+      "id": "Q_02",
+      "question": "Qual é uma consequência da limpeza intensiva no ForestGuard?",
+      "answers": [
+        {
+          "id": "A",
+          "label": "Aumenta a biodiversidade e o orçamento."
+        },
+        {
+          "id": "B",
+          "label": "Não altera o risco nem a biodiversidade."
+        },
+        {
+          "id": "C",
+          "label": "Reduz o risco de incêndio, mas pode prejudicar a biodiversidade."
+        }
+      ],
+      "correctAnswer": "C",
+      "explanation": "No jogo, a limpeza intensiva reduz o risco imediato, mas também reduz a biodiversidade."
+    },
+    {
+      "id": "Q_03",
+      "question": "Que efeito tem a gestão em mosaico escolhida no início do jogo quando chega a seca?",
+      "answers": [
+        {
+          "id": "A",
+          "label": "Atenua o aumento do risco de incêndio e melhora a resiliência."
+        },
+        {
+          "id": "B",
+          "label": "Aumenta o risco de incêndio e reduz a resiliência."
+        },
+        {
+          "id": "C",
+          "label": "Não tem qualquer efeito sobre os indicadores."
+        }
+      ],
+      "correctAnswer": "A",
+      "explanation": "A gestão em mosaico tem benefícios a longo prazo que ajudam a atenuar o impacto da seca."
+    }
+  ]
+}
