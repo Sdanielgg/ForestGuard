@@ -1,4 +1,7 @@
 import { defineStore } from 'pinia'
+import * as api from '../api/api'
+
+const GAME_API_BASE_URL = 'http://localhost:3000'
 
 const STORAGE_KEY = 'forestguard_save_v1'
 
@@ -8,6 +11,8 @@ function clamp(value, min = 0, max = 100) {
 
 export const useGameStore = defineStore('game', {
   state: () => ({
+    nodes: [],
+    quiz: [],
     userPoints: 0,
     budget: 100,
     fireRisk: 55,
@@ -29,6 +34,10 @@ export const useGameStore = defineStore('game', {
   }),
 
   getters: {
+    getCurrentNode() {
+      return this.nodes.find(node => node.id === this.currentNode)
+    },
+
     levelLabel(state) {
       if (state.userPoints >= 40) return 'Guardião'
       if (state.userPoints >= 20) return 'Gestor'
@@ -72,6 +81,16 @@ export const useGameStore = defineStore('game', {
   },
 
   actions: {
+    async fetchNodes() {
+      const data = await api.get(GAME_API_BASE_URL, 'nodes')
+      this.nodes = data
+    },
+
+    async fetchQuiz() {
+      const data = await api.get(GAME_API_BASE_URL, 'quiz')
+      this.quiz = data
+    },
+
     addPoints(amount) {
       this.userPoints += amount
       this.checkLevelUp()
