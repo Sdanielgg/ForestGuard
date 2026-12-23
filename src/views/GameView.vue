@@ -2,12 +2,7 @@
   <main v-if="node">
     <h2>{{ gameStore.currentChapter.title }}</h2>
 
-    <p>Orçamento: {{ gameStore.budget }} créditos</p>
-    <p>Risco de incêndio: {{ gameStore.fireRisk }}%</p>
-    <p>Biodiversidade: {{ gameStore.biodiversity }}%</p>
-    <p>Confiança: {{ gameStore.communityTrust }}%</p>
-    <p>Resiliência: {{ gameStore.resilience }}%</p>
-    <p>Pontos: {{ gameStore.userPoints }}</p>
+    <Dashboard />
 
     <h2>{{ node.title }}</h2>
     <p>{{ node.text }}</p>
@@ -26,9 +21,14 @@
 </template>
 
 <script>
+import Dashboard from '../components/Dashboard.vue'
 import { useGameStore } from '../stores/gameStore'
 
 export default {
+  components: {
+    Dashboard
+  },
+
   computed: {
     gameStore() {
       return useGameStore()
