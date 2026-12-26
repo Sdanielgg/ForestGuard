@@ -35,6 +35,9 @@ This starts the Vue development server and the local API for `db.json` together.
 The application is available at `http://localhost:5173` and the API at
 `http://localhost:3000`.
 
+The JSON Server provides the game nodes, quiz, and the `users` collection.
+Creating an account sends a `POST` request to `/users`.
+
 ### Compile and Hot-Reload for Development
 
 ```sh

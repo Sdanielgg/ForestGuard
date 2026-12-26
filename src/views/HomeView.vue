@@ -4,6 +4,14 @@
 
     <p>Protege a Serra de Valverde através das tuas decisões.</p>
 
+    <p v-if="authStore.isAuthenticated">
+      Sessão iniciada como {{ authStore.user.name }}.
+    </p>
+    <RouterLink v-else to="/login">Iniciar sessão</RouterLink>
+    <button v-if="authStore.isAuthenticated" @click="authStore.logout">
+      Terminar sessão
+    </button>
+
     <button @click="newGame">Nova partida</button>
 
     <button v-if="hasSavedGame" @click="continueGame">
@@ -13,10 +21,15 @@
 </template>
 
 <script>
+import { useAuthStore } from '../stores/authStore'
 import { useGameStore } from '../stores/gameStore'
 
 export default {
   computed: {
+    authStore() {
+      return useAuthStore()
+    },
+
     gameStore() {
       return useGameStore()
     },
