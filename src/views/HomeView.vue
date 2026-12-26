@@ -37,7 +37,8 @@
       </article>
     </section>
 
-    <button @click="newGame">Nova partida</button>
+    <p v-if="gameStore.pendingHistory.length">Retoma a partida para guardar as decisões pendentes.</p>
+    <button :disabled="gameStore.pendingHistory.length > 0" @click="newGame">Nova partida</button>
     <button v-if="hasSavedGame" @click="continueGame">
       Continuar partida
     </button>
@@ -115,13 +116,14 @@ export default {
     async loadUserGameHistory() {
       if (!this.authStore.isAuthenticated) return
 
+      const userId = this.authStore.user.id
       try {
-        this.userGameHistory = await getUserGameHistory(
-          API_BASE_URL,
-          this.authStore.user.id
-        )
+        const history = await getUserGameHistory(API_BASE_URL, userId)
+        if (this.authStore.user?.id !== userId) return
+        this.userGameHistory = history
         this.historyError = ''
       } catch (error) {
+        if (this.authStore.user?.id !== userId) return
         this.historyError = error instanceof Error
           ? error.message
           : 'Não foi possível carregar o histórico de partidas.'
@@ -130,11 +132,13 @@ export default {
 
     logout() {
       this.authStore.logout()
+      this.gameStore.loadGame()
       this.userGameHistory = []
       this.historyError = ''
     },
 
     newGame() {
+      if (this.gameStore.pendingHistory.length > 0) return
       this.gameStore.resetGame()
       this.$router.push('/game')
     },

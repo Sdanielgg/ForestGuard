@@ -40,7 +40,6 @@ export default {
   methods: {
     newGame() {
       this.gameStore.resetGame()
-      this.gameStore.saveGame()
       this.$router.push('/game')
     }
   }

@@ -128,6 +128,14 @@ export async function getUserGameHistory(apiBaseUrl, userId) {
 }
 
 export async function postGameDecision(apiBaseUrl, decision) {
+  // Se a resposta ao POST se perder, a decisão pode já estar guardada.
+  if (decision.eventId) {
+    const response = await fetch(apiBaseUrl + '/gameHistory?eventId=' + encodeURIComponent(decision.eventId))
+    if (!response.ok) throw new Error('Não foi possível verificar o histórico.')
+    const existing = await response.json()
+    if (existing.length > 0) return existing[0]
+  }
+
   const response = await fetch(`${apiBaseUrl}/gameHistory`, {
     method: 'POST',
     headers: {

@@ -37,6 +37,10 @@ The application is available at `http://localhost:5173` and the API at
 
 The JSON Server provides the game nodes, quiz, and the `users` collection.
 Creating an account sends a `POST` request to `/users`.
+The browser keeps the demo session in `sessionStorage` and one saved game per
+account in `localStorage`. Decisions that have not reached the API are retried
+when the game is resumed. This is a local academic prototype: JSON Server does
+not enforce real authentication or authorization.
 
 ### Compile and Hot-Reload for Development
 

@@ -1,10 +1,31 @@
 import { defineStore } from 'pinia'
 import * as api from '../api/api'
+import { useAuthStore } from './authStore'
 
 const GAME_API_BASE_URL = 'http://localhost:3000'
 const STORAGE_KEY = 'forestguard_save_v1'
 const TOTAL_DECISIONS = 6
 const TOTAL_QUESTIONS = 3
+
+function storageKey(userId) {
+  return userId ? STORAGE_KEY + ':' + userId : STORAGE_KEY
+}
+
+// As versões anteriores guardavam todas as partidas na mesma chave.
+function migrateLegacySave() {
+  const raw = localStorage.getItem(STORAGE_KEY)
+  if (!raw) return
+  let saved
+  try {
+    saved = JSON.parse(raw)
+  } catch {
+    return
+  }
+  if (typeof saved?.currentGameUserId !== 'string' || !saved.currentGameUserId) return
+  const key = storageKey(saved.currentGameUserId)
+  if (!localStorage.getItem(key)) localStorage.setItem(key, raw)
+  localStorage.removeItem(STORAGE_KEY)
+}
 
 function clamp(value, min = 0, max = 100) {
   return Math.max(min, Math.min(max, value))
@@ -30,6 +51,7 @@ export const useGameStore = defineStore('game', {
     unlockedBadges: [],
     visitedNodes: ['NO_01'],
     decisionHistory: [],
+    pendingHistory: [],
     causalLinks: [],
     dashboardViews: 0,
     historyViews: 0,
@@ -174,6 +196,28 @@ export const useGameStore = defineStore('game', {
 
     recordDecision(record) {
       this.decisionHistory.push(record)
+      if (!this.currentGameUserId || !this.currentGameId) return
+
+      const finalDecision = record.type === 'decision' && record.nodeId === 'NO_06'
+      this.pendingHistory.push({
+        eventId: this.currentGameId + '_' + record.id,
+        userId: this.currentGameUserId,
+        gameId: this.currentGameId,
+        entryType: record.type,
+        nodeId: record.nodeId,
+        sourceNodeId: record.type === 'delayed_effect' ? 'NO_01' : null,
+        plan: record.plan || null,
+        choiceId: record.choiceId || null,
+        label: record.label,
+        cost: record.cost || 0,
+        before: record.before,
+        after: record.after,
+        points: record.after.userPoints,
+        playerLevel: this.levelLabel,
+        ending: finalDecision ? this.ending : null,
+        completed: finalDecision,
+        createdAt: new Date().toISOString()
+      })
     },
 
     applyDelayedEffects() {
@@ -242,6 +286,7 @@ export const useGameStore = defineStore('game', {
       if (nodeId === 'NO_01') this.setPreventionPlan(choice.planId)
       this.addPoints(10)
       this.evaluateBadges()
+      if (nodeId === 'NO_06') this.calculateEnding()
       this.recordDecision({
         id: `decision_${nodeId}`,
         type: 'decision',
@@ -332,6 +377,9 @@ export const useGameStore = defineStore('game', {
 
     saveGame() {
       try {
+        const userId = useAuthStore().user?.id || null
+        if (this.currentGameUserId !== userId) return
+        migrateLegacySave()
         const payload = {
           userPoints: this.userPoints,
           budget: this.budget,
@@ -349,6 +397,7 @@ export const useGameStore = defineStore('game', {
           unlockedBadges: this.unlockedBadges,
           visitedNodes: this.visitedNodes,
           decisionHistory: this.decisionHistory,
+          pendingHistory: this.pendingHistory,
           causalLinks: this.causalLinks,
           dashboardViews: this.dashboardViews,
           historyViews: this.historyViews,
@@ -357,7 +406,7 @@ export const useGameStore = defineStore('game', {
           completed: this.completed,
           ending: this.ending
         }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+        localStorage.setItem(storageKey(userId), JSON.stringify(payload))
       } catch (error) {
         console.error('Erro ao guardar o jogo no localStorage:', error)
       }
@@ -365,12 +414,17 @@ export const useGameStore = defineStore('game', {
 
     loadGame() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY)
+        const userId = useAuthStore().user?.id || null
+        migrateLegacySave()
+        const raw = localStorage.getItem(storageKey(userId))
+        this.$reset()
         if (!raw) return false
         const saved = JSON.parse(raw)
-        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return false
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved) ||
+            (saved.currentGameUserId || null) !== userId) return false
 
         saved.causalLinks = saved.causalLinks || []
+        saved.pendingHistory = saved.pendingHistory || []
         // As gravações antigas avançavam logo para a pergunta seguinte.
         if (saved.quizIndex === undefined) saved.quizIndex = (saved.quizAnswers || []).length
 
@@ -392,13 +446,15 @@ export const useGameStore = defineStore('game', {
         return true
       } catch (error) {
         console.error('Erro ao carregar o jogo do localStorage:', error)
+        this.$reset()
         return false
       }
     },
 
     resetGame() {
       try {
-        localStorage.removeItem(STORAGE_KEY)
+        migrateLegacySave()
+        localStorage.removeItem(storageKey(useAuthStore().user?.id || null))
       } catch (error) {
         console.error('Erro ao limpar o localStorage:', error)
       }

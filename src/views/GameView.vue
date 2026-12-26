@@ -51,7 +51,7 @@
           {{ metric.label }}: {{ feedback.before[metric.key] }} → {{ feedback.after[metric.key] }}
         </li>
       </ul>
-      <p v-if="gameStore.completed">Desfecho: {{ gameStore.ending }}</p>
+      <p v-if="gameStore.ending">Desfecho: {{ gameStore.ending }}</p>
       <button
         type="button"
         :disabled="isSaving || pendingHistory.length > 0"
@@ -86,7 +86,6 @@ export default {
       error: '',
       historyNotice: '',
       historyError: '',
-      pendingHistory: [],
       isSaving: false,
       metrics: [
         { key: 'budget', label: 'Orçamento' },
@@ -105,6 +104,10 @@ export default {
 
     gameStore() {
       return useGameStore()
+    },
+
+    pendingHistory() {
+      return this.gameStore.pendingHistory
     },
 
     isRunLinkedToUser() {
@@ -160,6 +163,7 @@ export default {
     try {
       await this.gameStore.fetchNodes()
       this.gameStore.openDashboard()
+      if (this.pendingHistory.length > 0) await this.retryPendingHistory()
     } catch (error) {
       this.error = 'Não foi possível carregar as decisões. Verifica se o json-server está a funcionar.'
     }
@@ -175,8 +179,6 @@ export default {
       if (this.isSaving || this.pendingHistory.length > 0) return
       if (!this.gameStore.chooseOption(this.node.id, choiceId)) return
 
-      if (this.node.id === 'NO_06') this.gameStore.finishGame()
-
       if (!this.isRunLinkedToUser) {
         this.historyNotice = this.authStore.isAuthenticated
           ? 'Esta partida não está associada à conta atual; inicia uma nova partida para guardar o histórico.'
@@ -186,40 +188,23 @@ export default {
 
       this.historyNotice = ''
       this.historyError = ''
-      const record = this.gameStore.decisionHistory[this.gameStore.decisionHistory.length - 1]
-      this.pendingHistory.push(this.createHistoryEntry(record))
       await this.retryPendingHistory()
     },
 
-    createHistoryEntry(record) {
-      return {
-        userId: this.gameStore.currentGameUserId,
-        gameId: this.gameStore.currentGameId,
-        entryType: record.type,
-        nodeId: record.nodeId,
-        sourceNodeId: record.type === 'delayed_effect' ? 'NO_01' : null,
-        plan: record.plan || null,
-        choiceId: record.choiceId || null,
-        label: record.label || 'Seca e efeito do plano escolhido',
-        cost: record.cost || 0,
-        before: record.before,
-        after: record.after,
-        points: this.gameStore.userPoints,
-        playerLevel: this.gameStore.levelLabel,
-        ending: this.gameStore.ending,
-        completed: this.gameStore.completed,
-        createdAt: new Date().toISOString()
-      }
-    },
-
     async retryPendingHistory() {
-      if (this.isSaving) return
+      if (this.isSaving || !this.isRunLinkedToUser) return
       this.isSaving = true
+      const gameId = this.gameStore.currentGameId
 
-      while (this.pendingHistory.length > 0) {
+      while (this.pendingHistory.length > 0 && this.gameStore.currentGameId === gameId) {
         try {
-          await postGameDecision(API_BASE_URL, this.pendingHistory[0])
-          this.pendingHistory.shift()
+          const entry = this.pendingHistory[0]
+          await postGameDecision(API_BASE_URL, entry)
+          if (this.gameStore.currentGameId !== gameId || !this.isRunLinkedToUser) break
+          if (this.pendingHistory[0]?.eventId === entry.eventId) {
+            this.pendingHistory.shift()
+            this.gameStore.saveGame()
+          }
         } catch (error) {
           this.historyError = error instanceof Error
             ? error.message
@@ -236,14 +221,10 @@ export default {
     async continueGame() {
       if (this.isSaving || this.pendingHistory.length > 0) return
 
-      if (this.gameStore.completed) {
-        await this.$router.push('/quiz')
-        return
-      }
-
       const nextNode = this.node.nextNode
       if (!nextNode) {
-        this.error = 'Não foi possível avançar para a próxima decisão.'
+        if (this.gameStore.finishGame()) await this.$router.push('/quiz')
+        else this.error = 'Não foi possível terminar a partida.'
         return
       }
 
@@ -263,7 +244,6 @@ export default {
         return
       }
 
-      this.pendingHistory.push(...newEvents.map(event => this.createHistoryEntry(event)))
       await this.retryPendingHistory()
     }
   }
