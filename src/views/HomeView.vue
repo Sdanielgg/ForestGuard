@@ -26,7 +26,7 @@
         <ul>
           <li v-for="entry in game.entries" :key="entry.id">
             <strong>{{ entry.nodeId }} — {{ entry.label }}</strong>
-            <span v-if="entry.entryType === 'delayed_event'">(evento diferido)</span>
+            <span v-if="entry.entryType === 'delayed_effect'">(evento diferido)</span>
             <p>
               Risco: {{ entry.before.fireRisk }}% → {{ entry.after.fireRisk }}%;
               biodiversidade: {{ entry.before.biodiversity }}% → {{ entry.after.biodiversity }}%;
@@ -38,7 +38,6 @@
     </section>
 
     <button @click="newGame">Nova partida</button>
-
     <button v-if="hasSavedGame" @click="continueGame">
       Continuar partida
     </button>
@@ -68,13 +67,17 @@ export default {
     gameStore() {
       return useGameStore()
     },
+
     hasSavedGame() {
       return this.gameStore.currentGameId !== null
     },
+
     gameSessions() {
       const sessions = new Map()
 
       for (const entry of this.userGameHistory) {
+        if (!entry.gameId) continue
+
         if (!sessions.has(entry.gameId)) {
           sessions.set(entry.gameId, {
             gameId: entry.gameId,
@@ -101,7 +104,10 @@ export default {
   },
 
   async created() {
-    this.gameStore.loadGame()
+    const restoredGame = this.gameStore.loadGame()
+    if (restoredGame && !this.gameStore.currentGameId) {
+      this.gameStore.startGame(this.authStore.user?.id || null)
+    }
     await this.loadUserGameHistory()
   },
 
@@ -136,11 +142,7 @@ export default {
     continueGame() {
       this.gameStore.resumeGame()
       if (this.gameStore.completed) {
-        if (this.gameStore.quizAnswers.length === 3) {
-          this.$router.push('/results')
-        } else {
-          this.$router.push('/quiz')
-        }
+        this.$router.push(this.gameStore.quizFinished ? '/results' : '/quiz')
       } else {
         this.$router.push('/game')
       }

@@ -1,6 +1,6 @@
 <template>
   <main v-if="node">
-    <h2>{{ gameStore.currentChapter.title }}</h2>
+    <h1>{{ gameStore.currentChapter.title }}</h1>
     <button
       type="button"
       :disabled="isSaving || pendingHistory.length > 0"
@@ -10,11 +10,21 @@
     </button>
 
     <Dashboard />
+    <Badges />
 
     <h2>{{ node.title }}</h2>
     <p>{{ node.text }}</p>
 
+    <section v-if="node.id === 'NO_05'">
+      <h3>Consequências da seca e do plano inicial</h3>
+      <p v-for="event in delayedEvents" :key="event.id">
+        {{ event.label }} — risco: {{ event.before.fireRisk }} → {{ event.after.fireRisk }};
+        resiliência: {{ event.before.resilience }} → {{ event.after.resilience }}.
+      </p>
+    </section>
+
     <p v-if="historyNotice" role="status">{{ historyNotice }}</p>
+    <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="historyError" role="alert">
       {{ historyError }}
       <button type="button" :disabled="isSaving" @click="retryPendingHistory">
@@ -22,39 +32,69 @@
       </button>
     </p>
 
-    <div v-for="choice in node.choices" :key="choice.id">
-      <button
-        @click="selectChoice(choice)"
-        :disabled="isSaving || pendingHistory.length > 0 || !gameStore.canAffordChoice(choice.cost)"
-      >
-        {{ choice.label }} — {{ choice.cost }} créditos
-      </button>
-    </div>
-  </main>
+    <DecisionCard
+      v-if="!feedback"
+      :node="node"
+      :disabled="isSaving || pendingHistory.length > 0"
+      @choose="selectChoice"
+    />
 
+    <section v-else>
+      <h3>Resultado da decisão</h3>
+      <p>{{ feedback.label }}</p>
+      <p>Custo: {{ feedback.cost }} créditos</p>
+      <p>Pontos obtidos: {{ feedback.after.userPoints - feedback.before.userPoints }}</p>
+      <p>{{ feedbackSummary }}</p>
+      <p>Valores antes → depois:</p>
+      <ul>
+        <li v-for="metric in metrics" :key="metric.key">
+          {{ metric.label }}: {{ feedback.before[metric.key] }} → {{ feedback.after[metric.key] }}
+        </li>
+      </ul>
+      <p v-if="gameStore.completed">Desfecho: {{ gameStore.ending }}</p>
+      <button
+        type="button"
+        :disabled="isSaving || pendingHistory.length > 0"
+        @click="continueGame"
+      >
+        Continuar
+      </button>
+    </section>
+
+    <History />
+  </main>
+  <p v-else-if="error" role="alert">{{ error }}</p>
   <p v-else>A carregar...</p>
 </template>
 
 <script>
 import { postGameDecision } from '../api/api'
+import Badges from '../components/Badges.vue'
 import Dashboard from '../components/Dashboard.vue'
+import DecisionCard from '../components/DecisionCard.vue'
+import History from '../components/History.vue'
 import { useAuthStore } from '../stores/authStore'
 import { useGameStore } from '../stores/gameStore'
 
 const API_BASE_URL = 'http://localhost:3000'
 
 export default {
-  components: {
-    Dashboard
-  },
+  components: { Dashboard, DecisionCard, History, Badges },
 
   data() {
     return {
+      error: '',
       historyNotice: '',
       historyError: '',
       pendingHistory: [],
-      pendingContinuation: null,
-      isSaving: false
+      isSaving: false,
+      metrics: [
+        { key: 'budget', label: 'Orçamento' },
+        { key: 'fireRisk', label: 'Risco de incêndio' },
+        { key: 'biodiversity', label: 'Biodiversidade' },
+        { key: 'communityTrust', label: 'Confiança comunitária' },
+        { key: 'resilience', label: 'Resiliência' }
+      ]
     }
   },
 
@@ -74,6 +114,36 @@ export default {
 
     node() {
       return this.gameStore.getCurrentNode
+    },
+
+    feedback() {
+      return this.gameStore.decisionHistory.find(
+        entry => entry.type === 'decision' && entry.nodeId === this.gameStore.currentNode
+      )
+    },
+
+    feedbackSummary() {
+      if (!this.feedback) return ''
+      const labels = {
+        fireRisk: 'o risco de incêndio',
+        biodiversity: 'a biodiversidade',
+        communityTrust: 'a confiança comunitária',
+        resilience: 'a resiliência'
+      }
+      const changes = this.metrics.slice(1).flatMap(metric => {
+        const difference = this.feedback.after[metric.key] - this.feedback.before[metric.key]
+        if (difference === 0) return []
+        return [`${difference > 0 ? 'aumentou' : 'reduziu'} ${labels[metric.key]}`]
+      })
+      return changes.length
+        ? `A medida ${changes.join(', ')}.`
+        : 'Os indicadores mantiveram-se nos mesmos valores.'
+    },
+
+    delayedEvents() {
+      return this.gameStore.decisionHistory.filter(
+        entry => entry.type === 'drought' || entry.type === 'delayed_effect'
+      )
     }
   },
 
@@ -81,7 +151,18 @@ export default {
     this.gameStore.loadGame()
     this.gameStore.startGame(this.authStore.user?.id || null)
     this.gameStore.resumeGame()
-    await this.gameStore.fetchNodes()
+
+    if (this.gameStore.completed) {
+      this.$router.replace(this.gameStore.quizFinished ? '/results' : '/quiz')
+      return
+    }
+
+    try {
+      await this.gameStore.fetchNodes()
+      this.gameStore.openDashboard()
+    } catch (error) {
+      this.error = 'Não foi possível carregar as decisões. Verifica se o json-server está a funcionar.'
+    }
   },
 
   methods: {
@@ -90,30 +171,21 @@ export default {
       this.$router.push('/')
     },
 
-    async selectChoice(choice) {
+    async selectChoice(choiceId) {
       if (this.isSaving || this.pendingHistory.length > 0) return
-      if (!this.gameStore.chooseOption(this.node.id, choice)) return
+      if (!this.gameStore.chooseOption(this.node.id, choiceId)) return
 
-      const continuation = {
-        nextNode: this.node.nextNode,
-        isFinal: !this.node.nextNode
-      }
-
-      if (continuation.isFinal) {
-        this.gameStore.finishGame()
-      }
+      if (this.node.id === 'NO_06') this.gameStore.finishGame()
 
       if (!this.isRunLinkedToUser) {
         this.historyNotice = this.authStore.isAuthenticated
           ? 'Esta partida não está associada à conta atual; inicia uma nova partida para guardar o histórico.'
           : 'Esta partida não está associada a uma conta. Inicia sessão e começa uma nova partida para guardar as decisões.'
-        await this.continueGame(continuation)
         return
       }
 
       this.historyNotice = ''
       this.historyError = ''
-      this.pendingContinuation = continuation
       const record = this.gameStore.decisionHistory[this.gameStore.decisionHistory.length - 1]
       this.pendingHistory.push(this.createHistoryEntry(record))
       await this.retryPendingHistory()
@@ -125,7 +197,7 @@ export default {
         gameId: this.gameStore.currentGameId,
         entryType: record.type,
         nodeId: record.nodeId,
-        sourceNodeId: record.type === 'delayed_event' ? 'NO_01' : null,
+        sourceNodeId: record.type === 'delayed_effect' ? 'NO_01' : null,
         plan: record.plan || null,
         choiceId: record.choiceId || null,
         label: record.label || 'Seca e efeito do plano escolhido',
@@ -159,37 +231,40 @@ export default {
 
       this.historyError = ''
       this.isSaving = false
-      await this.continueAfterSave()
     },
 
-    async continueAfterSave() {
-      if (!this.pendingContinuation) return
-      const continuation = this.pendingContinuation
-      this.pendingContinuation = null
+    async continueGame() {
+      if (this.isSaving || this.pendingHistory.length > 0) return
 
-      if (continuation.isFinal) {
+      if (this.gameStore.completed) {
         await this.$router.push('/quiz')
         return
       }
 
+      const nextNode = this.node.nextNode
+      if (!nextNode) {
+        this.error = 'Não foi possível avançar para a próxima decisão.'
+        return
+      }
+
       const historyLength = this.gameStore.decisionHistory.length
-      this.gameStore.goToNode(continuation.nextNode)
+      if (!this.gameStore.goToNode(nextNode)) {
+        this.error = 'Não foi possível avançar para a próxima decisão.'
+        return
+      }
+      this.gameStore.openDashboard()
+
       const newEvents = this.gameStore.decisionHistory.slice(historyLength)
-
-      for (const event of newEvents) {
-        if (event.type !== 'delayed_event' || !this.isRunLinkedToUser) continue
-        this.pendingHistory.push(this.createHistoryEntry(event))
-        await this.retryPendingHistory()
-        if (this.pendingHistory.length > 0) return
+      if (newEvents.length === 0) return
+      if (!this.isRunLinkedToUser) {
+        this.historyNotice = this.authStore.isAuthenticated
+          ? 'Esta partida não está associada à conta atual; as novas consequências não serão guardadas no histórico.'
+          : 'Inicia sessão e começa uma nova partida para guardar as decisões no histórico.'
+        return
       }
-    },
 
-    async continueGame(continuation) {
-      if (continuation.isFinal) {
-        await this.$router.push('/quiz')
-      } else {
-        this.gameStore.goToNode(continuation.nextNode)
-      }
+      this.pendingHistory.push(...newEvents.map(event => this.createHistoryEntry(event)))
+      await this.retryPendingHistory()
     }
   }
 }

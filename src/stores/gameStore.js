@@ -2,8 +2,9 @@ import { defineStore } from 'pinia'
 import * as api from '../api/api'
 
 const GAME_API_BASE_URL = 'http://localhost:3000'
-
 const STORAGE_KEY = 'forestguard_save_v1'
+const TOTAL_DECISIONS = 6
+const TOTAL_QUESTIONS = 3
 
 function clamp(value, min = 0, max = 100) {
   return Math.max(min, Math.min(max, value))
@@ -29,16 +30,18 @@ export const useGameStore = defineStore('game', {
     unlockedBadges: [],
     visitedNodes: ['NO_01'],
     decisionHistory: [],
+    causalLinks: [],
     dashboardViews: 0,
     historyViews: 0,
     quizAnswers: [],
+    quizIndex: 0,
     completed: false,
     ending: null
   }),
 
   getters: {
-    getCurrentNode() {
-      return this.nodes.find(node => node.id === this.currentNode)
+    getCurrentNode(state) {
+      return state.nodes.find(node => node.id === state.currentNode)
     },
 
     levelLabel(state) {
@@ -59,34 +62,33 @@ export const useGameStore = defineStore('game', {
 
     isNodeAnswered: (state) => (nodeId) => {
       return state.decisionHistory.some(
-        (entry) => entry.type === 'decision' && entry.nodeId === nodeId
+        entry => entry.type === 'decision' && entry.nodeId === nodeId
       )
     },
 
-    canAffordChoice: (state) => (cost = 0) => {
-      return state.budget >= (cost || 0)
+    canAffordChoice: (state) => (cost) => {
+      return Number.isFinite(cost) && cost >= 0 && state.budget >= cost
     },
 
-    hasBadge: (state) => (badgeId) => {
-      return state.unlockedBadges.includes(badgeId)
-    },
+    hasBadge: (state) => (badgeId) => state.unlockedBadges.includes(badgeId),
 
     progressPercentage(state) {
-      const answeredCount = state.decisionHistory.filter(
-        (entry) => entry.type === 'decision'
-      ).length
-      return Math.round((answeredCount / 6) * 100)
+      const count = state.decisionHistory.filter(entry => entry.type === 'decision').length
+      return Math.round((count / TOTAL_DECISIONS) * 100)
     },
 
     quizScore(state) {
-      return state.quizAnswers.filter((item) => item.isCorrect).length
+      return state.quizAnswers.filter(answer => answer.isCorrect).length
+    },
+
+    quizFinished(state) {
+      return state.quizIndex >= TOTAL_QUESTIONS
     }
   },
 
   actions: {
     async fetchNodes() {
-      const data = await api.get(GAME_API_BASE_URL, 'nodes')
-      this.nodes = data
+      this.nodes = await api.get(GAME_API_BASE_URL, 'nodes')
     },
 
     async fetchQuiz() {
@@ -112,22 +114,18 @@ export const useGameStore = defineStore('game', {
     },
 
     addPoints(amount) {
-      this.userPoints += amount
+      this.userPoints = Math.min(60, this.userPoints + amount)
       this.checkLevelUp()
     },
 
     checkLevelUp() {
-      if (this.userPoints >= 40) {
-        this.currentLevel = 3
-      } else if (this.userPoints >= 20) {
-        this.currentLevel = 2
-      } else {
-        this.currentLevel = 1
-      }
+      if (this.userPoints >= 40) this.currentLevel = 3
+      else if (this.userPoints >= 20) this.currentLevel = 2
+      else this.currentLevel = 1
     },
 
     updateBudget(delta) {
-      this.budget = Math.max(0, this.budget + delta)
+      this.budget = clamp(this.budget + delta)
     },
 
     updateFireRisk(delta) {
@@ -147,91 +145,20 @@ export const useGameStore = defineStore('game', {
     },
 
     unlockBadge(badgeId) {
-      if (!this.unlockedBadges.includes(badgeId)) {
-        this.unlockedBadges.push(badgeId)
-      }
+      if (!this.unlockedBadges.includes(badgeId)) this.unlockedBadges.push(badgeId)
     },
 
     evaluateBadges() {
-      if (this.fireRisk <= 30) {
-        this.unlockBadge('prevenir_e_proteger')
-      }
-      if (this.communityTrust >= 70) {
-        this.unlockBadge('voz_da_comunidade')
-      }
+      if (this.fireRisk <= 30) this.unlockBadge('prevenir_e_proteger')
+      if (this.communityTrust >= 70) this.unlockBadge('voz_da_comunidade')
     },
 
     setPreventionPlan(planId) {
       this.preventionPlan = planId
     },
 
-    recordNodeVisit(nodeId) {
-      if (!this.visitedNodes.includes(nodeId)) {
-        this.visitedNodes.push(nodeId)
-      }
-    },
-
-    recordDecision(record) {
-      this.decisionHistory.push(record)
-    },
-
-    applyDelayedEffects() {
-      if (this.delayedEffectApplied) return
-
-      const before = {
-        budget: this.budget,
-        fireRisk: this.fireRisk,
-        biodiversity: this.biodiversity,
-        communityTrust: this.communityTrust,
-        resilience: this.resilience
-      }
-
-      // Seca na entrada do NO_05 (+20 fireRisk)
-      this.updateFireRisk(20)
-
-      // Efeito diferido conforme o plano escolhido no NO_01
-      if (this.preventionPlan === 'mosaic') {
-        this.updateFireRisk(-15)
-        this.updateResilience(10)
-      } else if (this.preventionPlan === 'delay') {
-        this.updateFireRisk(10)
-      }
-      // 'intensive_clearing' não tem efeito adicional
-
-      this.delayedEffectApplied = true
-      this.evaluateBadges()
-
-      this.recordDecision({
-        type: 'delayed_event',
-        nodeId: 'NO_05',
-        plan: this.preventionPlan,
-        before,
-        after: {
-          budget: this.budget,
-          fireRisk: this.fireRisk,
-          biodiversity: this.biodiversity,
-          communityTrust: this.communityTrust,
-          resilience: this.resilience
-        }
-      })
-    },
-
-    goToNode(nodeId) {
-      this.currentNode = nodeId
-      this.recordNodeVisit(nodeId)
-      if (nodeId === 'NO_05' && !this.delayedEffectApplied) {
-        this.applyDelayedEffects()
-      }
-      this.saveGame()
-    },
-
-    chooseOption(nodeId, choice) {
-      if (!choice || this.isNodeAnswered(nodeId)) return false
-
-      const cost = choice.cost || 0
-      if (!this.canAffordChoice(cost)) return false
-
-      const before = {
+    snapshot() {
+      return {
         budget: this.budget,
         fireRisk: this.fireRisk,
         biodiversity: this.biodiversity,
@@ -239,41 +166,112 @@ export const useGameStore = defineStore('game', {
         resilience: this.resilience,
         userPoints: this.userPoints
       }
+    },
 
-      this.updateBudget(-cost)
+    recordNodeVisit(nodeId) {
+      if (!this.visitedNodes.includes(nodeId)) this.visitedNodes.push(nodeId)
+    },
 
-      const effects = choice.effects || {}
-      if (typeof effects.fireRisk === 'number') this.updateFireRisk(effects.fireRisk)
-      if (typeof effects.biodiversity === 'number') this.updateBiodiversity(effects.biodiversity)
-      if (typeof effects.communityTrust === 'number') this.updateCommunityTrust(effects.communityTrust)
-      if (typeof effects.resilience === 'number') this.updateResilience(effects.resilience)
+    recordDecision(record) {
+      this.decisionHistory.push(record)
+    },
 
-      if (nodeId === 'NO_01' && choice.planId) {
-        this.setPreventionPlan(choice.planId)
+    applyDelayedEffects() {
+      if (this.delayedEffectApplied || this.currentNode !== 'NO_05') return
+
+      const beforeDrought = this.snapshot()
+      this.updateFireRisk(20)
+      const afterDrought = this.snapshot()
+      this.recordDecision({
+        id: 'drought_NO_05',
+        type: 'drought',
+        nodeId: 'NO_05',
+        label: 'Chegada da seca',
+        before: beforeDrought,
+        after: afterDrought
+      })
+
+      if (this.preventionPlan === 'mosaic') {
+        this.updateFireRisk(-15)
+        this.updateResilience(10)
+      } else if (this.preventionPlan === 'delay') {
+        this.updateFireRisk(10)
       }
 
+      this.recordDecision({
+        id: 'plan_effect_NO_05',
+        type: 'delayed_effect',
+        nodeId: 'NO_05',
+        plan: this.preventionPlan,
+        label: 'Efeito diferido do plano inicial',
+        before: afterDrought,
+        after: this.snapshot()
+      })
+      this.delayedEffectApplied = true
+      this.evaluateBadges()
+    },
+
+    goToNode(nodeId) {
+      const node = this.getCurrentNode
+      if (!node || !node.nextNode || !this.isNodeAnswered(node.id) || node.nextNode !== nodeId ||
+          !this.nodes.some(item => item.id === nodeId)) return false
+
+      this.currentNode = nodeId
+      this.recordNodeVisit(nodeId)
+      if (nodeId === 'NO_05') this.applyDelayedEffects()
+      this.saveGame()
+      return true
+    },
+
+    chooseOption(nodeId, choiceId) {
+      const node = this.getCurrentNode
+      if (this.completed || !node || node.id !== nodeId || this.isNodeAnswered(nodeId)) return false
+
+      // Os custos e efeitos vêm sempre da opção original do json-server.
+      const choice = node.choices.find(item => item.id === choiceId)
+      if (!choice || !this.canAffordChoice(choice.cost)) return false
+
+      const before = this.snapshot()
+      this.updateBudget(-choice.cost)
+      const effects = choice.effects || {}
+      if (Number.isFinite(effects.fireRisk)) this.updateFireRisk(effects.fireRisk)
+      if (Number.isFinite(effects.biodiversity)) this.updateBiodiversity(effects.biodiversity)
+      if (Number.isFinite(effects.communityTrust)) this.updateCommunityTrust(effects.communityTrust)
+      if (Number.isFinite(effects.resilience)) this.updateResilience(effects.resilience)
+
+      if (nodeId === 'NO_01') this.setPreventionPlan(choice.planId)
       this.addPoints(10)
       this.evaluateBadges()
-
       this.recordDecision({
+        id: `decision_${nodeId}`,
         type: 'decision',
         nodeId,
         choiceId: choice.id,
         label: choice.label,
-        cost,
+        cost: choice.cost,
         before,
-        after: {
-          budget: this.budget,
-          fireRisk: this.fireRisk,
-          biodiversity: this.biodiversity,
-          communityTrust: this.communityTrust,
-          resilience: this.resilience,
-          userPoints: this.userPoints
-        }
+        after: this.snapshot()
       })
-
       this.saveGame()
       return true
+    },
+
+    linkCauseDecision(currentEventId, sourceNodeId) {
+      const eventIndex = this.decisionHistory.findIndex(entry => entry.id === currentEventId)
+      const sourceIndex = this.decisionHistory.findIndex(
+        entry => entry.type === 'decision' && entry.nodeId === sourceNodeId
+      )
+      const event = this.decisionHistory[eventIndex]
+      if (!event || event.type !== 'delayed_effect' || sourceIndex < 0 || sourceIndex >= eventIndex) {
+        return false
+      }
+
+      const link = { currentEventId, sourceNodeId, isCorrect: sourceNodeId === 'NO_01' }
+      const index = this.causalLinks.findIndex(item => item.currentEventId === currentEventId)
+      if (index === -1) this.causalLinks.push(link)
+      else this.causalLinks[index] = link
+      this.saveGame()
+      return link.isCorrect
     },
 
     openDashboard() {
@@ -286,30 +284,34 @@ export const useGameStore = defineStore('game', {
       this.saveGame()
     },
 
-    answerQuestion(questionId, answerId, isCorrect = false) {
-      const existingIndex = this.quizAnswers.findIndex(
-        (item) => item.questionId === questionId
-      )
-      const answerRecord = { questionId, answerId, isCorrect }
+    answerQuestion(questionId, answerId) {
+      const question = this.quiz[this.quizIndex]
+      if (!this.completed || !question || question.id !== questionId ||
+          this.quizAnswers.some(answer => answer.questionId === questionId) ||
+          !question.answers.some(answer => answer.id === answerId)) return false
 
-      if (existingIndex !== -1) {
-        this.quizAnswers[existingIndex] = answerRecord
-      } else {
-        this.quizAnswers.push(answerRecord)
-      }
-
+      this.quizAnswers.push({
+        questionId,
+        answerId,
+        isCorrect: answerId === question.correctAnswer
+      })
       this.saveGame()
+      return true
+    },
+
+    advanceQuiz() {
+      const question = this.quiz[this.quizIndex]
+      if (!question || !this.quizAnswers.some(answer => answer.questionId === question.id)) return false
+      this.quizIndex += 1
+      this.saveGame()
+      return true
     },
 
     calculateEnding() {
       if (this.fireRisk >= 70 || this.resilience < 30) {
         this.ending = 'Serra em risco'
-      } else if (
-        this.fireRisk <= 40 &&
-        this.biodiversity >= 50 &&
-        this.communityTrust >= 50 &&
-        this.resilience >= 50
-      ) {
+      } else if (this.fireRisk <= 40 && this.biodiversity >= 50 &&
+                 this.communityTrust >= 50 && this.resilience >= 50) {
         this.ending = 'Serra preparada'
       } else {
         this.ending = 'Equilíbrio frágil'
@@ -318,9 +320,14 @@ export const useGameStore = defineStore('game', {
     },
 
     finishGame() {
+      const count = this.decisionHistory.filter(entry => entry.type === 'decision').length
+      if (this.currentNode !== 'NO_06' || count !== TOTAL_DECISIONS || !this.isNodeAnswered('NO_06')) {
+        return false
+      }
       this.calculateEnding()
       this.completed = true
       this.saveGame()
+      return true
     },
 
     saveGame() {
@@ -342,9 +349,11 @@ export const useGameStore = defineStore('game', {
           unlockedBadges: this.unlockedBadges,
           visitedNodes: this.visitedNodes,
           decisionHistory: this.decisionHistory,
+          causalLinks: this.causalLinks,
           dashboardViews: this.dashboardViews,
           historyViews: this.historyViews,
           quizAnswers: this.quizAnswers,
+          quizIndex: this.quizIndex,
           completed: this.completed,
           ending: this.ending
         }
@@ -357,12 +366,33 @@ export const useGameStore = defineStore('game', {
     loadGame() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
-        if (!raw) return
+        if (!raw) return false
         const saved = JSON.parse(raw)
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return false
+
+        saved.causalLinks = saved.causalLinks || []
+        // As gravações antigas avançavam logo para a pergunta seguinte.
+        if (saved.quizIndex === undefined) saved.quizIndex = (saved.quizAnswers || []).length
+
+        // Converter o antigo registo combinado sem aplicar os efeitos uma segunda vez.
+        saved.decisionHistory = (saved.decisionHistory || []).flatMap(entry => {
+          if (entry.type !== 'delayed_event' || !entry.before || !entry.after) return [entry]
+          const afterDrought = {
+            ...entry.before,
+            fireRisk: clamp(entry.before.fireRisk + 20)
+          }
+          return [
+            { id: 'drought_NO_05', type: 'drought', nodeId: 'NO_05', label: 'Chegada da seca', before: entry.before, after: afterDrought },
+            { id: 'plan_effect_NO_05', type: 'delayed_effect', nodeId: 'NO_05', label: 'Efeito diferido do plano inicial', plan: entry.plan, before: afterDrought, after: entry.after }
+          ]
+        })
+
         this.$patch(saved)
         this.checkLevelUp()
+        return true
       } catch (error) {
         console.error('Erro ao carregar o jogo do localStorage:', error)
+        return false
       }
     },
 
