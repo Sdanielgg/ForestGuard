@@ -1,4 +1,15 @@
 {
+  "users": [
+    {
+      "id": "By5jDlnUUDY",
+      "name": "Joao",
+      "email": "teste@email.com",
+      "passwordSalt": "0027787b2f9b43e8f8341ccef0eb5b51",
+      "passwordHash": "fd51a2f8177f669854bb52d1b830a6f211485a744682984104cfaf6005a2ffb1",
+      "badges": [],
+      "createdAt": "2026-12-26T15:31:21.015Z"
+    }
+  ],
   "nodes": [
     {
       "id": "NO_01",
@@ -282,5 +293,6 @@
       "correctAnswer": "A",
       "explanation": "A gestão em mosaico tem benefícios a longo prazo que ajudam a atenuar o impacto da seca."
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
