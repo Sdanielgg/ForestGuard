@@ -21,25 +21,16 @@
       </article>
     </div>
 
-    <div class="dashboard__progress">
-      <label for="decision-progress">
-        Progresso: {{ decisionCount }}/6 decisões
-      </label>
-      <progress
-        id="decision-progress"
-        :value="decisionCount"
-        max="6"
-        aria-label="Progresso das decisões"
-      />
-    </div>
-
+    <ProgressBar :value="decisionCount" />
   </section>
 </template>
 
 <script>
 import { useGameStore } from '../stores/gameStore'
+import ProgressBar from './ProgressBar.vue'
 
 export default {
+  components: { ProgressBar },
   computed: {
     gameStore() {
       return useGameStore()

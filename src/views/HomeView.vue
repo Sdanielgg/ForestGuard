@@ -16,28 +16,30 @@
 import { useGameStore } from '../stores/gameStore'
 
 export default {
+  data() {
+    return { hasSavedGame: false }
+  },
+
   computed: {
     gameStore() {
       return useGameStore()
-    },
-    hasSavedGame() {
-      return this.gameStore.userPoints > 0
     }
   },
 
   created() {
-    this.gameStore.loadGame()
+    this.hasSavedGame = this.gameStore.loadGame()
   },
 
   methods: {
     newGame() {
       this.gameStore.resetGame()
+      this.gameStore.saveGame()
       this.$router.push('/game')
     },
 
     continueGame() {
       if (this.gameStore.completed) {
-        if (this.gameStore.quizAnswers.length === 3) {
+        if (this.gameStore.quizFinished) {
           this.$router.push('/results')
         } else {
           this.$router.push('/quiz')
