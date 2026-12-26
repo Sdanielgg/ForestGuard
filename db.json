@@ -294,5 +294,236 @@
       "explanation": "A gestão em mosaico tem benefícios a longo prazo que ajudam a atenuar o impacto da seca."
     }
   ],
+  "gameHistory": [
+    {
+      "userId": "By5jDlnUUDY",
+      "gameId": "fd84ed29-c27d-4d80-96dc-936e737d659f",
+      "entryType": "decision",
+      "nodeId": "NO_01",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "B",
+      "label": "Aplicar gestão em mosaico",
+      "cost": 35,
+      "before": {
+        "budget": 100,
+        "fireRisk": 55,
+        "biodiversity": 60,
+        "communityTrust": 50,
+        "resilience": 40,
+        "userPoints": 0
+      },
+      "after": {
+        "budget": 65,
+        "fireRisk": 45,
+        "biodiversity": 65,
+        "communityTrust": 50,
+        "resilience": 50,
+        "userPoints": 10
+      },
+      "points": 10,
+      "playerLevel": "Vigilante",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-26T15:48:19.860Z",
+      "id": "dqnz_kPWtJ0"
+    },
+    {
+      "userId": "By5jDlnUUDY",
+      "gameId": "fd84ed29-c27d-4d80-96dc-936e737d659f",
+      "entryType": "decision",
+      "nodeId": "NO_02",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "B",
+      "label": "Apoiar o pastoreio orientado",
+      "cost": 15,
+      "before": {
+        "budget": 65,
+        "fireRisk": 45,
+        "biodiversity": 65,
+        "communityTrust": 50,
+        "resilience": 50,
+        "userPoints": 10
+      },
+      "after": {
+        "budget": 50,
+        "fireRisk": 35,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 55,
+        "userPoints": 20
+      },
+      "points": 20,
+      "playerLevel": "Gestor",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-26T15:48:27.092Z",
+      "id": "7Su2Xr3BX-g"
+    },
+    {
+      "userId": "By5jDlnUUDY",
+      "gameId": "fd84ed29-c27d-4d80-96dc-936e737d659f",
+      "entryType": "decision",
+      "nodeId": "NO_03",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "B",
+      "label": "Organizar vigilância comunitária",
+      "cost": 10,
+      "before": {
+        "budget": 50,
+        "fireRisk": 35,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 55,
+        "userPoints": 20
+      },
+      "after": {
+        "budget": 40,
+        "fireRisk": 30,
+        "biodiversity": 65,
+        "communityTrust": 65,
+        "resilience": 55,
+        "userPoints": 30
+      },
+      "points": 30,
+      "playerLevel": "Gestor",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-26T15:48:32.708Z",
+      "id": "6aAFNsWkmYo"
+    },
+    {
+      "userId": "By5jDlnUUDY",
+      "gameId": "fd84ed29-c27d-4d80-96dc-936e737d659f",
+      "entryType": "decision",
+      "nodeId": "NO_04",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "B",
+      "label": "Manter os acessos rurais",
+      "cost": 10,
+      "before": {
+        "budget": 40,
+        "fireRisk": 30,
+        "biodiversity": 65,
+        "communityTrust": 65,
+        "resilience": 55,
+        "userPoints": 30
+      },
+      "after": {
+        "budget": 30,
+        "fireRisk": 25,
+        "biodiversity": 65,
+        "communityTrust": 70,
+        "resilience": 55,
+        "userPoints": 40
+      },
+      "points": 40,
+      "playerLevel": "Guardião",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-26T15:48:42.221Z",
+      "id": "3FwqOhDATB4"
+    },
+    {
+      "userId": "By5jDlnUUDY",
+      "gameId": "fd84ed29-c27d-4d80-96dc-936e737d659f",
+      "entryType": "delayed_event",
+      "nodeId": "NO_05",
+      "sourceNodeId": "NO_01",
+      "plan": "mosaic",
+      "choiceId": null,
+      "label": "Seca e efeito do plano escolhido",
+      "cost": 0,
+      "before": {
+        "budget": 30,
+        "fireRisk": 25,
+        "biodiversity": 65,
+        "communityTrust": 70,
+        "resilience": 55
+      },
+      "after": {
+        "budget": 30,
+        "fireRisk": 30,
+        "biodiversity": 65,
+        "communityTrust": 70,
+        "resilience": 65
+      },
+      "points": 40,
+      "playerLevel": "Guardião",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-26T15:48:42.229Z",
+      "id": "aTS6BKcsD3U"
+    },
+    {
+      "userId": "By5jDlnUUDY",
+      "gameId": "fd84ed29-c27d-4d80-96dc-936e737d659f",
+      "entryType": "decision",
+      "nodeId": "NO_05",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "A",
+      "label": "Reforçar pontos de água e vigilância preventiva",
+      "cost": 20,
+      "before": {
+        "budget": 30,
+        "fireRisk": 30,
+        "biodiversity": 65,
+        "communityTrust": 70,
+        "resilience": 65,
+        "userPoints": 40
+      },
+      "after": {
+        "budget": 10,
+        "fireRisk": 18,
+        "biodiversity": 65,
+        "communityTrust": 75,
+        "resilience": 70,
+        "userPoints": 50
+      },
+      "points": 50,
+      "playerLevel": "Guardião",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-26T15:48:53.679Z",
+      "id": "jKefSx1xe5w"
+    },
+    {
+      "userId": "By5jDlnUUDY",
+      "gameId": "fd84ed29-c27d-4d80-96dc-936e737d659f",
+      "entryType": "decision",
+      "nodeId": "NO_06",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "B",
+      "label": "Proteger a floresta nativa",
+      "cost": 10,
+      "before": {
+        "budget": 10,
+        "fireRisk": 18,
+        "biodiversity": 65,
+        "communityTrust": 75,
+        "resilience": 70,
+        "userPoints": 50
+      },
+      "after": {
+        "budget": 0,
+        "fireRisk": 10,
+        "biodiversity": 70,
+        "communityTrust": 75,
+        "resilience": 75,
+        "userPoints": 60
+      },
+      "points": 60,
+      "playerLevel": "Guardião",
+      "ending": "Serra preparada",
+      "completed": true,
+      "createdAt": "2026-12-26T15:49:00.355Z",
+      "id": "f6X-2f6cttw"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }

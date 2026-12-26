@@ -20,6 +20,9 @@ export const useGameStore = defineStore('game', {
     communityTrust: 50,
     resilience: 40,
     currentNode: 'NO_01',
+    currentGameId: null,
+    currentGameUserId: null,
+    paused: false,
     currentLevel: 1,
     preventionPlan: null,
     delayedEffectApplied: false,
@@ -89,6 +92,23 @@ export const useGameStore = defineStore('game', {
     async fetchQuiz() {
       const data = await api.get(GAME_API_BASE_URL, 'quiz')
       this.quiz = data
+    },
+
+    startGame(userId = null) {
+      if (this.currentGameId) return
+      this.currentGameId = crypto.randomUUID()
+      this.currentGameUserId = userId
+      this.saveGame()
+    },
+
+    pauseGame() {
+      this.paused = true
+      this.saveGame()
+    },
+
+    resumeGame() {
+      this.paused = false
+      this.saveGame()
     },
 
     addPoints(amount) {
@@ -313,6 +333,9 @@ export const useGameStore = defineStore('game', {
           communityTrust: this.communityTrust,
           resilience: this.resilience,
           currentNode: this.currentNode,
+          currentGameId: this.currentGameId,
+          currentGameUserId: this.currentGameUserId,
+          paused: this.paused,
           currentLevel: this.currentLevel,
           preventionPlan: this.preventionPlan,
           delayedEffectApplied: this.delayedEffectApplied,

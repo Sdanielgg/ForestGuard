@@ -52,7 +52,6 @@ export async function createUser(apiBaseUrl, { name, email, password }) {
   const passwordSalt = createSalt()
   const passwordHash = await hashPassword(password, passwordSalt)
   const user = {
-    id: crypto.randomUUID(),
     name: name.trim(),
     email: normalizedEmail,
     passwordSalt,
@@ -73,11 +72,16 @@ export async function createUser(apiBaseUrl, { name, email, password }) {
     throw new Error('Não foi possível guardar a conta.')
   }
 
+  const savedUser = await response.json()
+  if (typeof savedUser.id !== 'string') {
+    throw new Error('A API não devolveu um ID de utilizador válido.')
+  }
+
   return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    badges: user.badges
+    id: savedUser.id,
+    name: savedUser.name,
+    email: savedUser.email,
+    badges: savedUser.badges
   }
 }
 
@@ -104,4 +108,37 @@ export async function loginUser(apiBaseUrl, { email, password }) {
   }
 
   return user
+}
+
+export async function getUserGameHistory(apiBaseUrl, userId) {
+  if (typeof userId !== 'string' || userId.length === 0) {
+    throw new Error('É necessário um utilizador para carregar o histórico.')
+  }
+
+  const response = await fetch(
+    `${apiBaseUrl}/gameHistory?userId=${encodeURIComponent(userId)}`
+  )
+
+  if (!response.ok) {
+    throw new Error('Não foi possível carregar o histórico de partidas.')
+  }
+
+  const history = await response.json()
+  return history.sort((left, right) => left.createdAt.localeCompare(right.createdAt))
+}
+
+export async function postGameDecision(apiBaseUrl, decision) {
+  const response = await fetch(`${apiBaseUrl}/gameHistory`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(decision)
+  })
+
+  if (!response.ok) {
+    throw new Error('Não foi possível guardar a decisão no histórico.')
+  }
+
+  return await response.json()
 }
