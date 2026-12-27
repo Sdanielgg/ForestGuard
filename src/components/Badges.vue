@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section class="badges">
     <h2>Insígnias</h2>
     <ul>
       <li>

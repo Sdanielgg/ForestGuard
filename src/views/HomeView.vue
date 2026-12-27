@@ -1,47 +1,83 @@
 <template>
-  <main class="home">
-    <h1>ForestGuard</h1>
+  <div class="home">
+    <header class="app-header">
+      <RouterLink class="brand" to="/" aria-label="ForestGuard — início">
+        <span class="brand__monogram">FG</span>
+        <span class="brand__name">ForestGuard</span>
+      </RouterLink>
+      <span class="app-header__spacer"></span>
+      <RouterLink v-if="!authStore.isAuthenticated" class="btn btn--secondary" to="/login">
+        Iniciar sessão
+      </RouterLink>
+      <button v-else class="btn btn--secondary" type="button" @click="logout">
+        Terminar sessão
+      </button>
+    </header>
 
-    <p>Protege a Serra de Valverde através das tuas decisões.</p>
+    <main>
+      <section class="home__hero">
+        <div class="home__copy">
+          <p class="eyebrow">Serra de Valverde</p>
+          <h1 class="home__title">Protege a Serra<br>de Valverde.</h1>
+          <p class="home__description">
+            O verão aproxima-se. Decide como usar os recursos da serra para reduzir o risco de incêndio,
+            proteger a floresta e apoiar a comunidade.
+          </p>
 
-    <p v-if="authStore.isAuthenticated">
-      Sessão iniciada como {{ authStore.user.name }}.
-    </p>
-    <RouterLink v-else to="/login">Iniciar sessão</RouterLink>
-    <button v-if="authStore.isAuthenticated" @click="logout">
-      Terminar sessão
-    </button>
-    <p v-if="gameStore.paused">Partida pausada. Podes continuar quando quiseres.</p>
+          <div class="home__actions">
+            <button class="btn" type="button" @click="newGame">
+              Nova partida
+            </button>
+            <button v-if="hasSavedGame" class="btn btn--secondary" type="button" @click="continueGame">
+              Continuar partida
+            </button>
+          </div>
 
-    <section v-if="authStore.isAuthenticated">
-      <h2>Histórico de partidas</h2>
-      <p v-if="historyError" role="alert">{{ historyError }}</p>
-      <p v-else-if="gameSessions.length === 0">Ainda não tens decisões guardadas.</p>
+          <div class="home__conditions" aria-label="Condições da partida">
+            <span class="tag">100 créditos</span>
+            <span class="tag">6 decisões</span>
+            <span class="tag">3 capítulos</span>
+          </div>
 
-      <article v-for="game in gameSessions" :key="game.gameId">
-        <h3>Partida {{ game.gameId.slice(0, 8) }}</h3>
-        <p v-if="game.completed">
-          Nível: {{ game.playerLevel }} · Pontos: {{ game.points }} · Final: {{ game.ending }}
-        </p>
-        <ul>
-          <li v-for="entry in game.entries" :key="entry.id">
-            <strong>{{ entry.nodeId }} — {{ entry.label }}</strong>
-            <span v-if="entry.entryType === 'delayed_effect'">(evento diferido)</span>
-            <p>
-              Risco: {{ entry.before.fireRisk }}% → {{ entry.after.fireRisk }}%;
-              biodiversidade: {{ entry.before.biodiversity }}% → {{ entry.after.biodiversity }}%;
-              resiliência: {{ entry.before.resilience }}% → {{ entry.after.resilience }}%.
-            </p>
-          </li>
-        </ul>
-      </article>
-    </section>
+          <p v-if="gameStore.paused" class="status" role="status">
+            Partida pausada. Podes continuar quando quiseres.
+          </p>
+        </div>
 
-    <button @click="newGame">Nova partida</button>
-    <button v-if="hasSavedGame" @click="continueGame">
-      Continuar partida
-    </button>
-  </main>
+        <div class="home__image" role="img" aria-label="Paisagem da Serra de Valverde">
+          <img src="../assets/serra-valverde.png" alt="Paisagem montanhosa da Serra de Valverde">
+          <div class="home__image-caption">
+            <p>Aldeias · Campos · Floresta nativa</p>
+            <strong>Serra de Valverde</strong>
+          </div>
+        </div>
+      </section>
+
+      <section v-if="authStore.isAuthenticated" class="home__history history">
+        <h2>Histórico de partidas</h2>
+        <p v-if="historyError" class="status status--error" role="alert">{{ historyError }}</p>
+        <p v-else-if="gameSessions.length === 0">Ainda não tens decisões guardadas.</p>
+
+        <article v-for="game in gameSessions" :key="game.gameId">
+          <h3>Partida {{ game.gameId.slice(0, 8) }}</h3>
+          <p v-if="game.completed">
+            Nível: {{ game.playerLevel }} · Pontos: {{ game.points }} · Final: {{ game.ending }}
+          </p>
+          <ul>
+            <li v-for="entry in game.entries" :key="entry.id">
+              <strong>{{ entry.nodeId }} — {{ entry.label }}</strong>
+              <span v-if="entry.entryType === 'delayed_effect'">(evento diferido)</span>
+              <p>
+                Risco: {{ entry.before.fireRisk }}% → {{ entry.after.fireRisk }}%;
+                biodiversidade: {{ entry.before.biodiversity }}% → {{ entry.after.biodiversity }}%;
+                resiliência: {{ entry.before.resilience }}% → {{ entry.after.resilience }}%.
+              </p>
+            </li>
+          </ul>
+        </article>
+      </section>
+    </main>
+  </div>
 </template>
 
 <script>

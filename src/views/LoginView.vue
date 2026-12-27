@@ -1,41 +1,44 @@
 <template>
-  <main>
-    <h1>Iniciar sessão</h1>
-    <p>Entra na tua conta ForestGuard.</p>
+  <main class="auth-page">
+    <section class="auth-card">
+      <p class="eyebrow">ForestGuard</p>
+      <h1>Iniciar sessão</h1>
+      <p class="auth-card__subtitle">Entra na tua conta e continua a proteger a serra.</p>
 
-    <form @submit.prevent="submitLogin">
-      <div>
-        <label for="login-email">Email</label>
-        <input
-          id="login-email"
-          v-model.trim="email"
-          type="email"
-          name="email"
-          autocomplete="username"
-          required
-        >
-      </div>
+      <form @submit.prevent="submitLogin">
+        <div>
+          <label for="login-email">Email</label>
+          <input
+            id="login-email"
+            v-model.trim="email"
+            type="email"
+            name="email"
+            autocomplete="username"
+            required
+          >
+        </div>
 
-      <div>
-        <label for="login-password">Palavra-passe</label>
-        <input
-          id="login-password"
-          v-model="password"
-          type="password"
-          name="password"
-          autocomplete="current-password"
-          required
-        >
-      </div>
+        <div>
+          <label for="login-password">Palavra-passe</label>
+          <input
+            id="login-password"
+            v-model="password"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+          >
+        </div>
 
-      <button type="submit" :disabled="isSubmitting">
-        {{ isSubmitting ? 'A entrar...' : 'Entrar' }}
-      </button>
-    </form>
+        <button class="btn" type="submit" :disabled="isSubmitting">
+          {{ isSubmitting ? 'A entrar...' : 'Entrar' }}
+        </button>
+      </form>
 
-    <p v-if="message" role="status">{{ message }}</p>
-    <p>Ainda não tens conta? <RouterLink to="/register">Criar conta</RouterLink></p>
-    <RouterLink to="/">Voltar ao início</RouterLink>
+      <p v-if="message" class="status" role="status">{{ message }}</p>
+      <p class="auth-card__links">Ainda não tens conta? <RouterLink to="/register">Criar conta</RouterLink></p>
+      <RouterLink to="/">Voltar ao início</RouterLink>
+    </section>
   </main>
 </template>
 

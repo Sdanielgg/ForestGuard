@@ -53,7 +53,11 @@ describe('navegação e retoma', () => {
     for (const [index, choiceId] of [...'AAAABC'].entries()) {
       const node = data.nodes[index]
       const choice = node.choices.find(item => item.id === choiceId)
-      await clickButton(app.wrapper, `Escolher ${choice.label}`)
+      const choiceButton = app.wrapper.findAll('button')
+        .find(item => item.attributes('aria-label') === `Escolher ${choice.label}`)
+      expect(choiceButton, `Botão não encontrado: Escolher ${choice.label}`).toBeTruthy()
+      await choiceButton.trigger('click')
+      await flushPromises()
       expect(app.store.currentNode).toBe(node.id)
       expect(app.wrapper.text()).toContain('Resultado da decisão')
       expect(app.wrapper.text()).toContain('Pontos obtidos: 10')
@@ -164,7 +168,7 @@ describe('navegação e retoma', () => {
     const app = await openApp('/game')
     const buttons = app.wrapper.findAll('button')
     for (const choice of data.nodes[4].choices) {
-      const button = buttons.find(item => item.text() === `Escolher ${choice.label}`)
+      const button = buttons.find(item => item.attributes('aria-label') === `Escolher ${choice.label}`)
       expect(button.attributes('disabled') !== undefined).toBe(choice.cost > 5)
     }
     app.wrapper.unmount()
