@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section class="history">
     <h2>Histórico</h2>
     <button @click="toggleHistory">{{ open ? 'Fechar histórico' : 'Consultar histórico' }}</button>
 

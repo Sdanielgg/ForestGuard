@@ -1,23 +1,33 @@
 <template>
-  <main v-if="question">
-    <h1>Quiz final</h1>
-    <p>Pergunta {{ gameStore.quizIndex + 1 }} de {{ gameStore.quiz.length }}</p>
-    <h2>{{ question.question }}</h2>
+  <main class="quiz-page">
+    <section v-if="question" class="quiz-card">
+      <p class="eyebrow">Quiz final</p>
+      <h1>{{ question.question }}</h1>
+      <p class="quiz-card__question-count">
+        Pergunta {{ gameStore.quizIndex + 1 }} de {{ gameStore.quiz.length }}
+      </p>
 
-    <div v-for="answer in question.answers" :key="answer.id">
-      <button :disabled="!!selectedAnswer" @click="selectAnswer(answer.id)">
-        {{ answer.label }}
-      </button>
-    </div>
+      <div class="quiz-card__answers">
+        <button
+          v-for="answer in question.answers"
+          :key="answer.id"
+          class="btn quiz-card__answer"
+          :disabled="!!selectedAnswer"
+          @click="selectAnswer(answer.id)"
+        >
+          {{ answer.label }}
+        </button>
+      </div>
 
-    <div v-if="selectedAnswer">
-      <p>{{ selectedAnswer.isCorrect ? 'Resposta correta!' : 'Resposta incorreta!' }}</p>
-      <p>{{ question.explanation }}</p>
-      <button @click="nextQuestion">Continuar</button>
-    </div>
+      <div v-if="selectedAnswer" class="feedback">
+        <p><strong>{{ selectedAnswer.isCorrect ? 'Resposta correta!' : 'Resposta incorreta!' }}</strong></p>
+        <p>{{ question.explanation }}</p>
+        <button class="btn" @click="nextQuestion">Continuar</button>
+      </div>
+    </section>
+    <p v-else-if="error" class="status status--error">{{ error }}</p>
+    <p v-else>A carregar...</p>
   </main>
-  <p v-else-if="error">{{ error }}</p>
-  <p v-else>A carregar...</p>
 </template>
 
 <script>

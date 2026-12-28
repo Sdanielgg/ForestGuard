@@ -1,34 +1,13 @@
 <template>
-  <main v-if="node">
-    <h1>{{ gameStore.currentChapter.title }}</h1>
-    <button
-      type="button"
-      :disabled="isSaving || pendingHistory.length > 0"
-      @click="pauseGame"
-    >
-      Parar partida
-    </button>
-
-    <Dashboard />
-    <Badges />
-
-    <h2>{{ node.title }}</h2>
-    <p>{{ node.text }}</p>
-
-    <section v-if="node.id === 'NO_05'">
-      <h3>Consequências da seca e do plano inicial</h3>
-      <p v-for="event in delayedEvents" :key="event.id">
-        {{ event.label }} — risco: {{ event.before.fireRisk }} → {{ event.after.fireRisk }};
-        resiliência: {{ event.before.resilience }} → {{ event.after.resilience }}.
-      </p>
-    </section>
-
-    <p v-if="historyNotice" role="status">{{ historyNotice }}</p>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-if="historyError" role="alert">
-      {{ historyError }}
-      <button type="button" :disabled="isSaving" @click="retryPendingHistory">
-        {{ isSaving ? 'A guardar...' : 'Tentar guardar novamente' }}
+  <div class="game">
+    <header class="app-header">
+      <RouterLink class="brand" to="/" aria-label="ForestGuard — início">
+        <span class="brand__monogram">FG</span>
+        <span class="brand__name">ForestGuard</span>
+      </RouterLink>
+      <span class="app-header__spacer"></span>
+      <button class="btn btn--secondary" type="button" @click="$router.push('/')">
+        Histórico
       </button>
     </p>
 
@@ -53,18 +32,86 @@
       </ul>
       <p v-if="gameStore.ending">Desfecho: {{ gameStore.ending }}</p>
       <button
+        class="btn btn--secondary"
         type="button"
         :disabled="isSaving || pendingHistory.length > 0"
-        @click="continueGame"
+        @click="pauseGame"
       >
-        Continuar
+        Parar partida
       </button>
-    </section>
+    </header>
 
-    <History />
-  </main>
-  <p v-else-if="error" role="alert">{{ error }}</p>
-  <p v-else>A carregar...</p>
+    <main v-if="node" class="game__content">
+      <section>
+        <p class="eyebrow game__chapter">
+          {{ gameStore.currentChapter.title }} · {{ gameStore.currentChapter.subtitle || 'Decisão da serra' }}
+        </p>
+        <h1 class="game__title">{{ node.title }}</h1>
+
+        <section class="game__scene">
+          <h2>{{ node.title }}</h2>
+          <p>{{ node.text }}</p>
+
+          <section v-if="node.id === 'NO_05'">
+            <h3>Consequências da seca e do plano inicial</h3>
+            <p v-for="event in delayedEvents" :key="event.id">
+              {{ event.label }} — risco: {{ event.before.fireRisk }} → {{ event.after.fireRisk }};
+              resiliência: {{ event.before.resilience }} → {{ event.after.resilience }}.
+            </p>
+          </section>
+
+          <p v-if="historyNotice" class="status" role="status">{{ historyNotice }}</p>
+          <p v-if="error" class="status status--error" role="alert">{{ error }}</p>
+          <p v-if="historyError" class="status status--error" role="alert">
+            {{ historyError }}
+            <button class="btn btn--secondary" type="button" :disabled="isSaving" @click="retryPendingHistory">
+              {{ isSaving ? 'A guardar...' : 'Tentar guardar novamente' }}
+            </button>
+          </p>
+
+          <DecisionCard
+            v-if="!feedback"
+            :node="node"
+            :disabled="isSaving || pendingHistory.length > 0"
+            @choose="selectChoice"
+          />
+
+          <section v-else class="feedback">
+            <h3>Resultado da decisão</h3>
+            <p>{{ feedback.label }}</p>
+            <p>Custo: {{ feedback.cost }} créditos</p>
+            <p>Pontos obtidos: {{ feedback.after.userPoints - feedback.before.userPoints }}</p>
+            <p>{{ feedbackSummary }}</p>
+            <p>Valores antes → depois:</p>
+            <ul>
+              <li v-for="metric in metrics" :key="metric.key">
+                {{ metric.label }}: {{ feedback.before[metric.key] }} → {{ feedback.after[metric.key] }}
+              </li>
+            </ul>
+            <p v-if="gameStore.completed">Desfecho: {{ gameStore.ending }}</p>
+            <button
+              class="btn"
+              type="button"
+              :disabled="isSaving || pendingHistory.length > 0"
+              @click="continueGame"
+            >
+              Continuar
+            </button>
+          </section>
+
+          <History />
+        </section>
+      </section>
+
+      <aside class="game__right">
+        <Dashboard />
+        <div class="game__landscape" role="img" aria-label="Paisagem da Serra de Valverde"></div>
+        <Badges />
+      </aside>
+    </main>
+    <p v-else-if="error" class="status status--error" role="alert">{{ error }}</p>
+    <p v-else>A carregar...</p>
+  </div>
 </template>
 
 <script>

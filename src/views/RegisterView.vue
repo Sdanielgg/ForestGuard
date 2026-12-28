@@ -1,67 +1,70 @@
 <template>
-  <main>
-    <h1>Criar conta</h1>
-    <p>Cria uma conta para guardar o teu progresso no ForestGuard.</p>
+  <main class="auth-page">
+    <section class="auth-card">
+      <p class="eyebrow">ForestGuard</p>
+      <h1>Criar conta</h1>
+      <p class="auth-card__subtitle">Cria uma conta para guardar o teu progresso.</p>
 
-    <form @submit.prevent="submitRegistration">
-      <div>
-        <label for="register-name">Nome</label>
-        <input
-          id="register-name"
-          v-model.trim="name"
-          type="text"
-          name="name"
-          autocomplete="name"
-          required
-        >
-      </div>
+      <form @submit.prevent="submitRegistration">
+        <div>
+          <label for="register-name">Nome</label>
+          <input
+            id="register-name"
+            v-model.trim="name"
+            type="text"
+            name="name"
+            autocomplete="name"
+            required
+          >
+        </div>
 
-      <div>
-        <label for="register-email">Email</label>
-        <input
-          id="register-email"
-          v-model.trim="email"
-          type="email"
-          name="email"
-          autocomplete="email"
-          required
-        >
-      </div>
+        <div>
+          <label for="register-email">Email</label>
+          <input
+            id="register-email"
+            v-model.trim="email"
+            type="email"
+            name="email"
+            autocomplete="email"
+            required
+          >
+        </div>
 
-      <div>
-        <label for="register-password">Palavra-passe</label>
-        <input
-          id="register-password"
-          v-model="password"
-          type="password"
-          name="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        >
-      </div>
+        <div>
+          <label for="register-password">Palavra-passe</label>
+          <input
+            id="register-password"
+            v-model="password"
+            type="password"
+            name="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+        </div>
 
-      <div>
-        <label for="register-password-confirmation">Confirmar palavra-passe</label>
-        <input
-          id="register-password-confirmation"
-          v-model="passwordConfirmation"
-          type="password"
-          name="passwordConfirmation"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        >
-      </div>
+        <div>
+          <label for="register-password-confirmation">Confirmar palavra-passe</label>
+          <input
+            id="register-password-confirmation"
+            v-model="passwordConfirmation"
+            type="password"
+            name="passwordConfirmation"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+        </div>
 
-      <button type="submit" :disabled="isSubmitting">
-        {{ isSubmitting ? 'A criar conta...' : 'Criar conta' }}
-      </button>
-    </form>
+        <button class="btn" type="submit" :disabled="isSubmitting">
+          {{ isSubmitting ? 'A criar conta...' : 'Criar conta' }}
+        </button>
+      </form>
 
-    <p v-if="message" role="status">{{ message }}</p>
-    <p>Já tens conta? <RouterLink to="/login">Iniciar sessão</RouterLink></p>
-    <RouterLink to="/">Voltar ao início</RouterLink>
+      <p v-if="message" class="status" role="status">{{ message }}</p>
+      <p class="auth-card__links">Já tens conta? <RouterLink to="/login">Iniciar sessão</RouterLink></p>
+      <RouterLink to="/">Voltar ao início</RouterLink>
+    </section>
   </main>
 </template>
 

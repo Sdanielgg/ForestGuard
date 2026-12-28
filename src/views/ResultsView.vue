@@ -1,22 +1,32 @@
 <template>
-  <main>
-    <h1>Resultados da partida</h1>
-    <h2>{{ gameStore.ending }}</h2>
-    <p>Nível: {{ gameStore.levelLabel }}</p>
-    <p>Pontos: {{ gameStore.userPoints }}/60</p>
-    <p>Quiz: {{ gameStore.quizScore }}/3</p>
+  <main class="results-page">
+    <section class="results-card">
+      <p class="eyebrow">Resultados da partida</p>
+      <h1>{{ gameStore.ending }}</h1>
+      <p class="results-card__subtitle">Nível: {{ gameStore.levelLabel }}</p>
 
-    <h2>Estado final da serra</h2>
-    <p>Orçamento: {{ gameStore.budget }} créditos</p>
-    <p>Risco de incêndio: {{ gameStore.fireRisk }}%</p>
-    <p>Biodiversidade: {{ gameStore.biodiversity }}%</p>
-    <p>Confiança: {{ gameStore.communityTrust }}%</p>
-    <p>Resiliência: {{ gameStore.resilience }}%</p>
+      <div class="results-card__score">
+        <p><strong>Pontos:</strong> {{ gameStore.userPoints }}/60</p>
+        <p><strong>Quiz:</strong> {{ gameStore.quizScore }}/3</p>
+      </div>
 
-    <Badges />
-    <History />
-    <button @click="newGame">Jogar novamente</button>
-    <RouterLink to="/">Voltar ao menu</RouterLink>
+      <h2>Estado final da serra</h2>
+      <ul>
+        <li>Orçamento: {{ gameStore.budget }} créditos</li>
+        <li>Risco de incêndio: {{ gameStore.fireRisk }}%</li>
+        <li>Biodiversidade: {{ gameStore.biodiversity }}%</li>
+        <li>Confiança: {{ gameStore.communityTrust }}%</li>
+        <li>Resiliência: {{ gameStore.resilience }}%</li>
+      </ul>
+
+      <Badges />
+      <History />
+
+      <div class="results-card__actions">
+        <button class="btn" type="button" @click="newGame">Jogar novamente</button>
+        <RouterLink class="btn btn--secondary" to="/">Voltar ao menu</RouterLink>
+      </div>
+    </section>
   </main>
 </template>
 
