@@ -47,7 +47,9 @@ async function openApp(path, userId) {
 }
 
 function button(app, text) {
-  const found = app.wrapper.findAll('button').find(item => item.text() === text)
+  const found = app.wrapper.findAll('button').find(item =>
+    item.text() === text || item.attributes('aria-label') === text
+  )
   expect(found, 'Botão não encontrado: ' + text).toBeTruthy()
   return found
 }
@@ -72,6 +74,9 @@ beforeEach(() => {
     const path = new URL(url)
     if (path.pathname === '/nodes') return response(data.nodes)
     if (path.pathname === '/quiz') return response(data.quiz)
+    if (options?.method === 'PATCH' && path.pathname.startsWith('/users/')) {
+      return response({ id: path.pathname.split('/').pop(), ...JSON.parse(options.body) })
+    }
     if (options?.method === 'POST' && path.pathname === '/gameHistory') {
       if (failPost) return response(null, 503)
       const entry = JSON.parse(options.body)
@@ -99,6 +104,80 @@ afterEach(() => {
 })
 
 describe('sessão e histórico de partidas', () => {
+  it('mantém os nós recolhidos até abrir o capítulo na modal', async () => {
+    const savedEntry = {
+      id: 'event-1',
+      eventId: 'game-1_decision_NO_01',
+      gameId: 'game-1',
+      userId: 'a',
+      entryType: 'decision',
+      nodeId: 'NO_01',
+      label: 'Escolher o plano inicial',
+      cost: 25,
+      points: 10,
+      playerLevel: 'Vigilante',
+      completed: false,
+      createdAt: '2026-12-28T12:00:00.000Z',
+      before: {
+        budget: 100, fireRisk: 55, biodiversity: 60,
+        communityTrust: 50, resilience: 40
+      },
+      after: {
+        budget: 75, fireRisk: 35, biodiversity: 50,
+        communityTrust: 55, resilience: 40
+      }
+    }
+    const app = await openApp('/', 'a')
+    app.wrapper.findComponent(HomeView).vm.userGameHistory = [savedEntry]
+    await flushPromises()
+    await click(app, 'Mais detalhes')
+
+    expect(app.wrapper.text()).not.toContain('Escolher o plano inicial')
+    const chapter = app.wrapper.find('details.game-modal__chapter')
+    expect(chapter.attributes('open')).toBeUndefined()
+    await chapter.find('summary').trigger('click')
+    expect(chapter.attributes('open')).toBeDefined()
+    expect(app.wrapper.text()).toContain('Escolher o plano inicial')
+    app.wrapper.unmount()
+  })
+
+  it('bloqueia nova partida enquanto existe uma partida em curso', async () => {
+    const app = await openApp('/', 'a')
+    await click(app, 'Nova partida')
+    await app.router.push('/')
+    await flushPromises()
+
+    const novaPartida = button(app, 'Nova partida')
+    expect(novaPartida.attributes('disabled')).toBeDefined()
+    expect(app.wrapper.text()).toContain('Continuar partida')
+
+    await novaPartida.trigger('click')
+    await flushPromises()
+    expect(app.store.currentGameId).not.toBeNull()
+    app.wrapper.unmount()
+  })
+
+  it('persiste insígnias desbloqueadas na conta pela API', async () => {
+    const app = await openApp('/', 'a')
+    app.store.fireRisk = 30
+    app.store.communityTrust = 70
+    app.store.evaluateBadges()
+    await flushPromises()
+
+    expect(app.auth.user.badges).toEqual([
+      'prevenir_e_proteger',
+      'voz_da_comunidade'
+    ])
+    expect(vi.mocked(fetch)).toHaveBeenCalledWith(
+      expect.stringMatching(/\/users\/a$/),
+      expect.objectContaining({
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' }
+      })
+    )
+    app.wrapper.unmount()
+  })
+
   it('mantém a sessão após atualizar a página, sem guardar a palavra-passe', async () => {
     let app = await openApp('/', 'a')
     app.auth.setUser({ ...user('a'), passwordHash: 'não guardar' })

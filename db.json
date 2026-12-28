@@ -1,5 +1,17 @@
 {
-  "users": [],
+  "users": [
+    {
+      "name": "Teste",
+      "email": "teste@email.com",
+      "passwordSalt": "e176a6068f4188f1b88c4748c2940bf9",
+      "passwordHash": "31732825cb2cd3bc75c695256f7f3e61947eb0ce18664be41f99132625478c04",
+      "badges": [
+        "prevenir_e_proteger"
+      ],
+      "createdAt": "2026-12-28T17:07:07.940Z",
+      "id": "Kl-nl5wqBgI"
+    }
+  ],
   "nodes": [
     {
       "id": "NO_01",
@@ -284,6 +296,279 @@
       "explanation": "A gestão em mosaico tem benefícios a longo prazo que ajudam a atenuar o impacto da seca."
     }
   ],
-  "gameHistory": [],
+  "gameHistory": [
+    {
+      "eventId": "27e62106-5815-4b4d-8c0f-caeae8cd7960_decision_NO_01",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "27e62106-5815-4b4d-8c0f-caeae8cd7960",
+      "entryType": "decision",
+      "nodeId": "NO_01",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "A",
+      "label": "Fazer limpeza intensiva",
+      "cost": 25,
+      "before": {
+        "budget": 100,
+        "fireRisk": 55,
+        "biodiversity": 60,
+        "communityTrust": 50,
+        "resilience": 40,
+        "userPoints": 0
+      },
+      "after": {
+        "budget": 75,
+        "fireRisk": 35,
+        "biodiversity": 50,
+        "communityTrust": 55,
+        "resilience": 40,
+        "userPoints": 10
+      },
+      "points": 10,
+      "playerLevel": "Vigilante",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-28T17:07:51.671Z",
+      "id": "gIv1PYaa8AA"
+    },
+    {
+      "eventId": "27e62106-5815-4b4d-8c0f-caeae8cd7960_decision_NO_02",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "27e62106-5815-4b4d-8c0f-caeae8cd7960",
+      "entryType": "decision",
+      "nodeId": "NO_02",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "B",
+      "label": "Apoiar o pastoreio orientado",
+      "cost": 15,
+      "before": {
+        "budget": 75,
+        "fireRisk": 35,
+        "biodiversity": 50,
+        "communityTrust": 55,
+        "resilience": 40,
+        "userPoints": 10
+      },
+      "after": {
+        "budget": 60,
+        "fireRisk": 25,
+        "biodiversity": 50,
+        "communityTrust": 60,
+        "resilience": 45,
+        "userPoints": 20
+      },
+      "points": 20,
+      "playerLevel": "Gestor",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-28T17:07:53.448Z",
+      "id": "-g4VU78npko"
+    },
+    {
+      "eventId": "27e62106-5815-4b4d-8c0f-caeae8cd7960_decision_NO_03",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "27e62106-5815-4b4d-8c0f-caeae8cd7960",
+      "entryType": "decision",
+      "nodeId": "NO_03",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "C",
+      "label": "Limitar a resposta a avisos",
+      "cost": 0,
+      "before": {
+        "budget": 60,
+        "fireRisk": 25,
+        "biodiversity": 50,
+        "communityTrust": 60,
+        "resilience": 45,
+        "userPoints": 20
+      },
+      "after": {
+        "budget": 60,
+        "fireRisk": 30,
+        "biodiversity": 50,
+        "communityTrust": 55,
+        "resilience": 45,
+        "userPoints": 30
+      },
+      "points": 30,
+      "playerLevel": "Gestor",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-28T17:07:54.672Z",
+      "id": "1Wk0LusI7z8"
+    },
+    {
+      "eventId": "27e62106-5815-4b4d-8c0f-caeae8cd7960_decision_NO_04",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "27e62106-5815-4b4d-8c0f-caeae8cd7960",
+      "entryType": "decision",
+      "nodeId": "NO_04",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "A",
+      "label": "Restaurar vegetação nativa",
+      "cost": 20,
+      "before": {
+        "budget": 60,
+        "fireRisk": 30,
+        "biodiversity": 50,
+        "communityTrust": 55,
+        "resilience": 45,
+        "userPoints": 30
+      },
+      "after": {
+        "budget": 40,
+        "fireRisk": 30,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 55,
+        "userPoints": 40
+      },
+      "points": 40,
+      "playerLevel": "Guardião",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-28T17:07:55.753Z",
+      "id": "SLOe5Lx31fE"
+    },
+    {
+      "eventId": "27e62106-5815-4b4d-8c0f-caeae8cd7960_drought_NO_05",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "27e62106-5815-4b4d-8c0f-caeae8cd7960",
+      "entryType": "drought",
+      "nodeId": "NO_05",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": null,
+      "label": "Chegada da seca",
+      "cost": 0,
+      "before": {
+        "budget": 40,
+        "fireRisk": 30,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 55,
+        "userPoints": 40
+      },
+      "after": {
+        "budget": 40,
+        "fireRisk": 50,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 55,
+        "userPoints": 40
+      },
+      "points": 40,
+      "playerLevel": "Guardião",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-28T17:07:56.331Z",
+      "id": "-yBWrPeHcio"
+    },
+    {
+      "eventId": "27e62106-5815-4b4d-8c0f-caeae8cd7960_plan_effect_NO_05",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "27e62106-5815-4b4d-8c0f-caeae8cd7960",
+      "entryType": "delayed_effect",
+      "nodeId": "NO_05",
+      "sourceNodeId": "NO_01",
+      "plan": "intensive_clearing",
+      "choiceId": null,
+      "label": "Efeito diferido do plano inicial",
+      "cost": 0,
+      "before": {
+        "budget": 40,
+        "fireRisk": 50,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 55,
+        "userPoints": 40
+      },
+      "after": {
+        "budget": 40,
+        "fireRisk": 50,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 55,
+        "userPoints": 40
+      },
+      "points": 40,
+      "playerLevel": "Guardião",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-28T17:07:56.331Z",
+      "id": "h8jeBGvWftg"
+    },
+    {
+      "eventId": "27e62106-5815-4b4d-8c0f-caeae8cd7960_decision_NO_05",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "27e62106-5815-4b4d-8c0f-caeae8cd7960",
+      "entryType": "decision",
+      "nodeId": "NO_05",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "A",
+      "label": "Reforçar pontos de água e vigilância preventiva",
+      "cost": 20,
+      "before": {
+        "budget": 40,
+        "fireRisk": 50,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 55,
+        "userPoints": 40
+      },
+      "after": {
+        "budget": 20,
+        "fireRisk": 38,
+        "biodiversity": 65,
+        "communityTrust": 60,
+        "resilience": 60,
+        "userPoints": 50
+      },
+      "points": 50,
+      "playerLevel": "Guardião",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2026-12-28T17:07:56.786Z",
+      "id": "QUOsTBfpoXY"
+    },
+    {
+      "eventId": "27e62106-5815-4b4d-8c0f-caeae8cd7960_decision_NO_06",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "27e62106-5815-4b4d-8c0f-caeae8cd7960",
+      "entryType": "decision",
+      "nodeId": "NO_06",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "C",
+      "label": "Manter os meios disponíveis",
+      "cost": 0,
+      "before": {
+        "budget": 20,
+        "fireRisk": 38,
+        "biodiversity": 65,
+        "communityTrust": 60,
+        "resilience": 60,
+        "userPoints": 50
+      },
+      "after": {
+        "budget": 20,
+        "fireRisk": 43,
+        "biodiversity": 65,
+        "communityTrust": 55,
+        "resilience": 60,
+        "userPoints": 60
+      },
+      "points": 60,
+      "playerLevel": "Guardião",
+      "ending": "Equilíbrio frágil",
+      "completed": true,
+      "createdAt": "2026-12-28T17:07:58.207Z",
+      "id": "zvsb-gaO3vM"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }

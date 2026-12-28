@@ -6,37 +6,7 @@
         <span class="brand__name">ForestGuard</span>
       </RouterLink>
       <span class="app-header__spacer"></span>
-      <button class="btn btn--secondary" type="button" @click="$router.push('/')">
-        Histórico
-      </button>
-    </p>
-
-    <DecisionCard
-      v-if="!feedback"
-      :node="node"
-      :disabled="isSaving || pendingHistory.length > 0"
-      @choose="selectChoice"
-    />
-
-    <section v-else>
-      <h3>Resultado da decisão</h3>
-      <p>{{ feedback.label }}</p>
-      <p>Custo: {{ feedback.cost }} créditos</p>
-      <p>Pontos obtidos: {{ feedback.after.userPoints - feedback.before.userPoints }}</p>
-      <p>{{ feedbackSummary }}</p>
-      <p>Valores antes → depois:</p>
-      <ul>
-        <li v-for="metric in metrics" :key="metric.key">
-          {{ metric.label }}: {{ feedback.before[metric.key] }} → {{ feedback.after[metric.key] }}
-        </li>
-      </ul>
-      <p v-if="gameStore.ending">Desfecho: {{ gameStore.ending }}</p>
-      <button
-        class="btn btn--secondary"
-        type="button"
-        :disabled="isSaving || pendingHistory.length > 0"
-        @click="pauseGame"
-      >
+      <button class="btn btn--secondary" type="button" @click="pauseGame">
         Parar partida
       </button>
     </header>
@@ -88,7 +58,7 @@
                 {{ metric.label }}: {{ feedback.before[metric.key] }} → {{ feedback.after[metric.key] }}
               </li>
             </ul>
-            <p v-if="gameStore.completed">Desfecho: {{ gameStore.ending }}</p>
+            <p v-if="gameStore.ending">Desfecho: {{ gameStore.ending }}</p>
             <button
               class="btn"
               type="button"

@@ -6,6 +6,9 @@
         <span class="brand__name">ForestGuard</span>
       </RouterLink>
       <span class="app-header__spacer"></span>
+      <span v-if="authStore.isAuthenticated" class="session-status">
+        Sessão iniciada como {{ authStore.user.name }}
+      </span>
       <RouterLink v-if="!authStore.isAuthenticated" class="btn btn--secondary" to="/login">
         Iniciar sessão
       </RouterLink>
@@ -25,10 +28,10 @@
           </p>
 
           <div class="home__actions">
-            <button class="btn" type="button" @click="newGame">
+            <button class="btn" type="button" :disabled="hasIncompleteGame" @click="newGame">
               Nova partida
             </button>
-            <button v-if="hasSavedGame" class="btn btn--secondary" type="button" @click="continueGame">
+            <button v-if="canContinueSavedGame" class="btn btn--secondary" type="button" @click="continueGame">
               Continuar partida
             </button>
           </div>
@@ -44,11 +47,6 @@
           </p>
         </div>
 
-    <p v-if="gameStore.pendingHistory.length">Retoma a partida para guardar as decisões pendentes.</p>
-    <button :disabled="gameStore.pendingHistory.length > 0" @click="newGame">Nova partida</button>
-    <button v-if="hasSavedGame" @click="continueGame">
-      Continuar partida
-    </button>
         <div class="home__image" role="img" aria-label="Paisagem da Serra de Valverde">
           <img src="../assets/serra-valverde.png" alt="Paisagem montanhosa da Serra de Valverde">
           <div class="home__image-caption">
@@ -63,25 +61,152 @@
         <p v-if="historyError" class="status status--error" role="alert">{{ historyError }}</p>
         <p v-else-if="gameSessions.length === 0">Ainda não tens decisões guardadas.</p>
 
-        <article v-for="game in gameSessions" :key="game.gameId">
-          <h3>Partida {{ game.gameId.slice(0, 8) }}</h3>
-          <p v-if="game.completed">
-            Nível: {{ game.playerLevel }} · Pontos: {{ game.points }} · Final: {{ game.ending }}
-          </p>
-          <ul>
-            <li v-for="entry in game.entries" :key="entry.id">
-              <strong>{{ entry.nodeId }} — {{ entry.label }}</strong>
-              <span v-if="entry.entryType === 'delayed_effect'">(evento diferido)</span>
-              <p>
-                Risco: {{ entry.before.fireRisk }}% → {{ entry.after.fireRisk }}%;
-                biodiversidade: {{ entry.before.biodiversity }}% → {{ entry.after.biodiversity }}%;
-                resiliência: {{ entry.before.resilience }}% → {{ entry.after.resilience }}%.
-              </p>
-            </li>
-          </ul>
-        </article>
+        <div v-else class="game-history-grid">
+          <article v-for="game in gameSessions" :key="game.gameId" class="game-history-card">
+            <div class="game-history-card__top">
+              <div>
+                <p class="game-history-card__date">{{ formatDate(game.createdAt) }}</p>
+                <h3>Partida {{ game.gameId.slice(0, 8).toUpperCase() }}</h3>
+              </div>
+              <span :class="['game-history-card__status', game.completed ? 'is-complete' : 'is-progress']">
+                {{ game.completed ? 'Concluída' : 'Em progresso' }}
+              </span>
+            </div>
+
+            <p v-if="game.completed" class="game-history-card__ending">
+              {{ game.ending }}
+            </p>
+            <p v-else class="game-history-card__ending">
+              {{ decisionCount(game) }} de 6 decisões
+            </p>
+
+            <div class="game-history-card__stats">
+              <div>
+                <span>Pontos</span>
+                <strong>{{ game.points }}/60</strong>
+              </div>
+              <div>
+                <span>Nível</span>
+                <strong>{{ game.playerLevel || 'Vigilante' }}</strong>
+              </div>
+              <div>
+                <span>Decisões</span>
+                <strong>{{ decisionCount(game) }}</strong>
+              </div>
+            </div>
+
+            <div class="game-history-card__actions">
+              <button
+                v-if="canContinueGame(game)"
+                class="btn game-history-card__button"
+                type="button"
+                @click="continueGame"
+              >
+                Continuar partida
+                <span aria-hidden="true">→</span>
+              </button>
+              <button class="btn btn--secondary game-history-card__button" type="button" @click="openGameDetails(game)">
+                Mais detalhes
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+        </div>
       </section>
     </main>
+
+    <div
+      v-if="selectedGame"
+      class="game-modal-backdrop"
+      role="presentation"
+      @click.self="closeGameDetails"
+    >
+      <section
+        class="game-modal"
+        role="dialog"
+        aria-modal="true"
+        :aria-labelledby="`game-modal-title-${selectedGame.gameId}`"
+      >
+        <header class="game-modal__header">
+          <div>
+            <p class="eyebrow">{{ formatDate(selectedGame.createdAt) }}</p>
+            <h2 :id="`game-modal-title-${selectedGame.gameId}`">
+              Partida {{ selectedGame.gameId.slice(0, 8).toUpperCase() }}
+            </h2>
+          </div>
+          <button class="game-modal__close" type="button" aria-label="Fechar detalhes" @click="closeGameDetails">
+            ×
+          </button>
+        </header>
+
+        <div class="game-modal__summary">
+          <div class="game-modal__outcome">
+            <span>{{ selectedGame.completed ? 'Desfecho' : 'Estado da partida' }}</span>
+            <strong>{{ selectedGame.completed ? selectedGame.ending : 'Em progresso' }}</strong>
+          </div>
+          <div>
+            <span>Nível</span>
+            <strong>{{ selectedGame.playerLevel || 'Vigilante' }}</strong>
+          </div>
+          <div>
+            <span>Pontos</span>
+            <strong>{{ selectedGame.points || 0 }}/60</strong>
+          </div>
+          <div>
+            <span>Decisões</span>
+            <strong>{{ decisionCount(selectedGame) }}/6</strong>
+          </div>
+        </div>
+
+        <section v-if="finalState" class="game-modal__metrics">
+          <h3>Estado final da serra</h3>
+          <div class="game-modal__metrics-grid">
+            <article v-for="metric in finalMetrics" :key="metric.key">
+              <div class="game-modal__metric-label">
+                <span>{{ metric.label }}</span>
+                <strong>{{ finalState[metric.key] }}{{ metric.suffix }}</strong>
+              </div>
+              <progress :value="finalState[metric.key]" max="100" :aria-label="metric.label"></progress>
+            </article>
+          </div>
+        </section>
+
+        <section class="game-modal__timeline">
+          <h3>Percurso da partida</h3>
+          <details
+            v-for="chapter in selectedGameChapters"
+            :key="chapter.number"
+            class="game-modal__chapter"
+          >
+            <summary>
+              <span class="game-modal__chapter-number">{{ chapter.number }}</span>
+              <span class="game-modal__chapter-title">{{ chapter.title }}</span>
+              <span class="game-modal__chapter-count">{{ chapter.nodeCount }} nós</span>
+              <span class="game-modal__chapter-chevron" aria-hidden="true"></span>
+            </summary>
+            <ol>
+              <li v-for="entry in chapter.entries" :key="entry.id" class="game-modal__event">
+                <div class="game-modal__event-heading">
+                  <div>
+                    <span class="game-modal__event-node">{{ entry.nodeId }}</span>
+                    <h5>{{ entry.label }}</h5>
+                  </div>
+                  <span class="game-modal__event-type">
+                    {{ entry.entryType === 'decision' ? `${entry.cost} créditos` : entry.entryType === 'drought' ? 'Evento' : 'Efeito diferido' }}
+                  </span>
+                </div>
+                <div v-if="changedMetrics(entry).length" class="game-modal__changes">
+                  <span v-for="metric in changedMetrics(entry)" :key="metric.key" class="game-modal__change">
+                    <span>{{ metric.label }}</span>
+                    <strong>{{ entry.before[metric.key] }} → {{ entry.after[metric.key] }}{{ metric.suffix }}</strong>
+                  </span>
+                </div>
+              </li>
+            </ol>
+          </details>
+        </section>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -96,7 +221,8 @@ export default {
   data() {
     return {
       userGameHistory: [],
-      historyError: ''
+      historyError: '',
+      selectedGame: null
     }
   },
 
@@ -113,6 +239,50 @@ export default {
       return this.gameStore.currentGameId !== null
     },
 
+    hasIncompleteGame() {
+      return this.gameStore.currentGameId !== null && !this.gameStore.completed
+    },
+
+    canContinueSavedGame() {
+      return this.hasIncompleteGame
+    },
+
+    finalState() {
+      if (!this.selectedGame?.entries.length) return null
+      return this.selectedGame.entries.at(-1).after
+    },
+
+    finalMetrics() {
+      return [
+        { key: 'budget', label: 'Orçamento', suffix: ' cr.' },
+        { key: 'fireRisk', label: 'Risco de incêndio', suffix: '%' },
+        { key: 'biodiversity', label: 'Biodiversidade', suffix: '%' },
+        { key: 'communityTrust', label: 'Confiança', suffix: '%' },
+        { key: 'resilience', label: 'Resiliência', suffix: '%' }
+      ]
+    },
+
+    selectedGameChapters() {
+      if (!this.selectedGame) return []
+
+      const chapters = [
+        { number: 1, title: 'Decidir antes do verão', entries: [], nodeIds: new Set() },
+        { number: 2, title: 'A comunidade em alerta', entries: [], nodeIds: new Set() },
+        { number: 3, title: 'O teste da seca', entries: [], nodeIds: new Set() }
+      ]
+
+      for (const entry of this.selectedGame.entries) {
+        const nodeNumber = Number(entry.nodeId?.replace('NO_', ''))
+        const chapter = nodeNumber <= 2 ? 1 : nodeNumber <= 4 ? 2 : 3
+        chapters[chapter - 1].entries.push(entry)
+        chapters[chapter - 1].nodeIds.add(entry.nodeId)
+      }
+
+      return chapters
+        .filter(chapter => chapter.entries.length > 0)
+        .map(({ nodeIds, ...chapter }) => ({ ...chapter, nodeCount: nodeIds.size }))
+    },
+
     gameSessions() {
       const sessions = new Map()
 
@@ -126,7 +296,8 @@ export default {
             completed: false,
             points: entry.points,
             playerLevel: entry.playerLevel,
-            ending: null
+            ending: null,
+            createdAt: entry.createdAt
           })
         }
 
@@ -150,9 +321,62 @@ export default {
       this.gameStore.startGame(this.authStore.user?.id || null)
     }
     await this.loadUserGameHistory()
+    window.addEventListener('keydown', this.handleEscape)
+  },
+
+  beforeUnmount() {
+    window.removeEventListener('keydown', this.handleEscape)
   },
 
   methods: {
+    formatDate(value) {
+      if (!value) return 'Data desconhecida'
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return 'Data desconhecida'
+      return new Intl.DateTimeFormat('pt-PT', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(date)
+    },
+
+    decisionCount(game) {
+      return game.entries.filter(entry => entry.entryType === 'decision').length
+    },
+
+    changedMetrics(entry) {
+      const metrics = [
+        { key: 'budget', label: 'Orçamento', suffix: ' cr.' },
+        { key: 'fireRisk', label: 'Risco', suffix: '%' },
+        { key: 'biodiversity', label: 'Biodiversidade', suffix: '%' },
+        { key: 'communityTrust', label: 'Confiança', suffix: '%' },
+        { key: 'resilience', label: 'Resiliência', suffix: '%' }
+      ]
+      return metrics.filter(metric =>
+        entry.before?.[metric.key] !== entry.after?.[metric.key]
+      )
+    },
+
+    canContinueGame(game) {
+      return !game.completed &&
+        game.gameId === this.gameStore.currentGameId &&
+        !this.gameStore.completed
+    },
+
+    openGameDetails(game) {
+      this.selectedGame = game
+    },
+
+    closeGameDetails() {
+      this.selectedGame = null
+    },
+
+    handleEscape(event) {
+      if (event.key === 'Escape') this.closeGameDetails()
+    },
+
     async loadUserGameHistory() {
       if (!this.authStore.isAuthenticated) return
 
@@ -178,8 +402,9 @@ export default {
     },
 
     newGame() {
-      if (this.gameStore.pendingHistory.length > 0) return
+      if (this.hasIncompleteGame || this.gameStore.pendingHistory.length > 0) return
       this.gameStore.resetGame()
+      this.gameStore.startGame(this.authStore.user?.id || null)
       this.$router.push('/game')
     },
 

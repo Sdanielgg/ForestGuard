@@ -167,7 +167,13 @@ export const useGameStore = defineStore('game', {
     },
 
     unlockBadge(badgeId) {
-      if (!this.unlockedBadges.includes(badgeId)) this.unlockedBadges.push(badgeId)
+      if (!this.unlockedBadges.includes(badgeId)) {
+        this.unlockedBadges.push(badgeId)
+        const authStore = useAuthStore()
+        if (authStore.isAuthenticated) {
+          void authStore.addBadge(badgeId)
+        }
+      }
     },
 
     evaluateBadges() {
@@ -442,6 +448,13 @@ export const useGameStore = defineStore('game', {
         })
 
         this.$patch(saved)
+        const authStore = useAuthStore()
+        if (authStore.isAuthenticated) {
+          this.unlockedBadges = [...new Set([
+            ...this.unlockedBadges,
+            ...authStore.user.badges
+          ])]
+        }
         this.checkLevelUp()
         return true
       } catch (error) {

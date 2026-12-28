@@ -110,6 +110,26 @@ export async function loginUser(apiBaseUrl, { email, password }) {
   return user
 }
 
+export async function updateUserBadges(apiBaseUrl, userId, badges) {
+  if (typeof userId !== 'string' || userId.length === 0) {
+    throw new Error('É necessário um utilizador para guardar as insígnias.')
+  }
+
+  const response = await fetch(`${apiBaseUrl}/users/${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ badges })
+  })
+
+  if (!response.ok) {
+    throw new Error('Não foi possível guardar as insígnias.')
+  }
+
+  return await response.json()
+}
+
 export async function getUserGameHistory(apiBaseUrl, userId) {
   if (typeof userId !== 'string' || userId.length === 0) {
     throw new Error('É necessário um utilizador para carregar o histórico.')
