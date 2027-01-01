@@ -15,7 +15,7 @@
         <li>Orçamento: {{ gameStore.budget }} créditos</li>
         <li>Risco de incêndio: {{ gameStore.fireRisk }}%</li>
         <li>Biodiversidade: {{ gameStore.biodiversity }}%</li>
-        <li>Confiança: {{ gameStore.communityTrust }}%</li>
+        <li>Confiança comunitária: {{ gameStore.communityTrust }}%</li>
         <li>Resiliência: {{ gameStore.resilience }}%</li>
       </ul>
 

@@ -182,7 +182,7 @@ export default {
       this.gameStore.openDashboard()
       if (this.pendingHistory.length > 0) await this.retryPendingHistory()
     } catch (error) {
-      this.error = 'Não foi possível carregar as decisões. Verifica se o json-server está a funcionar.'
+      this.error = 'Não foi possível carregar as decisões. Atualiza a página para tentar novamente.'
     }
   },
 

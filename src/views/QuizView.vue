@@ -63,7 +63,7 @@ export default {
     try {
       await this.gameStore.fetchQuiz()
     } catch (error) {
-      this.error = 'Não foi possível carregar o quiz. Verifica se o json-server está a funcionar.'
+      this.error = 'Não foi possível carregar o quiz. Atualiza a página para tentar novamente.'
     }
   },
   methods: {

@@ -16,7 +16,7 @@
     {
       "id": "NO_01",
       "title": "Escolher o plano de prevenção",
-      "text": "A Dra. Clara apresenta as opções de prevenção antes do verão.",
+      "text": "Faltam poucas semanas para o verão. Clara abre o mapa da Serra de Valverde: aldeias, campos e floresta precisam de preparação. «Temos 100 créditos. Que medidas vamos priorizar?» Cada opção tem custos e efeitos diferentes na serra.",
       "nextNode": "NO_02",
       "choices": [
         {
@@ -56,7 +56,7 @@
     {
       "id": "NO_02",
       "title": "Preparar zonas críticas",
-      "text": "A Dra. Clara e o Sr. Manuel discutem a gestão da vegetação entre os campos e a encosta.",
+      "text": "Na encosta, os campos e a floresta ficam próximos, e alguns caminhos são difíceis de vigiar. Manuel aponta para as zonas mais isoladas. Clara pergunta: «Como reduzimos o risco sem esquecer os outros efeitos na serra?»",
       "nextNode": "NO_03",
       "choices": [
         {
@@ -81,7 +81,7 @@
         },
         {
           "id": "C",
-          "label": "Manter o plano atual",
+          "label": "Adiar novas medidas nesta zona",
           "cost": 0,
           "effects": {
             "fireRisk": 5
@@ -92,12 +92,12 @@
     {
       "id": "NO_03",
       "title": "Responder aos moradores",
-      "text": "A Dona Maria pede mais proteção junto às habitações.",
+      "text": "Na reunião da aldeia, Maria olha para as casas junto à floresta. «Precisamos de proteção e queremos participar nas decisões.» A equipa tem de escolher como responder ao pedido dos moradores.",
       "nextNode": "NO_04",
       "choices": [
         {
           "id": "A",
-          "label": "Reforçar a faixa junto às casas",
+          "label": "Reforçar a faixa de proteção junto às casas",
           "cost": 20,
           "effects": {
             "fireRisk": -12,
@@ -116,7 +116,7 @@
         },
         {
           "id": "C",
-          "label": "Limitar a resposta a avisos",
+          "label": "Apenas divulgar avisos à população",
           "cost": 0,
           "effects": {
             "fireRisk": 5,
@@ -128,7 +128,7 @@
     {
       "id": "NO_04",
       "title": "Gerir a zona rural",
-      "text": "O Sr. Manuel pede melhores acessos e o Tiago propõe recuperar a vegetação nativa.",
+      "text": "Manuel pede melhores acessos para que as equipas vigiem a zona rural. Tiago quer recuperar a vegetação nativa. Os créditos são limitados: decide qual destas necessidades deve avançar primeiro.",
       "nextNode": "NO_05",
       "choices": [
         {
@@ -142,7 +142,7 @@
         },
         {
           "id": "B",
-          "label": "Manter os acessos rurais",
+          "label": "Melhorar os acessos para facilitar a vigilância",
           "cost": 10,
           "effects": {
             "fireRisk": -5,
@@ -163,13 +163,13 @@
     },
     {
       "id": "NO_05",
-      "title": "Atuar durante a seca",
-      "text": "A seca chegou à Serra de Valverde. As decisões anteriores começam a revelar as suas consequências.",
+      "title": "Responder à seca",
+      "text": "A seca já se faz sentir em Valverde. O risco sobe, e o plano de prevenção pode produzir efeitos nesta fase. Abre o histórico, compara os valores antes e depois e decide como responder com os créditos disponíveis.",
       "nextNode": "NO_06",
       "choices": [
         {
           "id": "A",
-          "label": "Reforçar pontos de água e vigilância preventiva",
+          "label": "Reforçar pontos de água e a vigilância",
           "cost": 20,
           "effects": {
             "fireRisk": -12,
@@ -179,7 +179,7 @@
         },
         {
           "id": "B",
-          "label": "Mobilizar patrulhas comunitárias e monitorização",
+          "label": "Organizar patrulhas comunitárias",
           "cost": 10,
           "effects": {
             "fireRisk": -8,
@@ -188,7 +188,7 @@
         },
         {
           "id": "C",
-          "label": "Manter apenas alerta passivo",
+          "label": "Manter apenas o alerta",
           "cost": 0,
           "effects": {
             "fireRisk": 8,
@@ -199,13 +199,13 @@
     },
     {
       "id": "NO_06",
-      "title": "Tomar a última decisão",
-      "text": "O vento ganha força e resta decidir onde concentrar os meios disponíveis.",
+      "title": "Definir a resposta final",
+      "text": "O vento acelera e a época seca aproxima-se do fim. Clara reúne as equipas pela última vez: «Onde devemos concentrar os recursos que restam?» Protege as aldeias, reforça a floresta nativa ou não acrescentes novas medidas preventivas.",
       "nextNode": null,
       "choices": [
         {
           "id": "A",
-          "label": "Mobilizar equipas junto às aldeias",
+          "label": "Mobilizar equipas para proteger as aldeias",
           "cost": 20,
           "effects": {
             "fireRisk": -15,
@@ -224,7 +224,7 @@
         },
         {
           "id": "C",
-          "label": "Manter os meios disponíveis",
+          "label": "Não reforçar as medidas preventivas",
           "cost": 0,
           "effects": {
             "fireRisk": 5,
@@ -237,63 +237,63 @@
   "quiz": [
     {
       "id": "Q_01",
-      "question": "Porque é importante preparar a floresta antes do verão?",
+      "question": "O que se pretende alcançar ao preparar a floresta antes do verão?",
       "answers": [
         {
           "id": "A",
-          "label": "Porque elimina completamente o risco de incêndio."
+          "label": "Eliminar por completo o risco de incêndio."
         },
         {
           "id": "B",
-          "label": "Porque ajuda a reduzir o risco e a preparar a floresta para condições adversas."
+          "label": "Reduzir o risco e preparar a serra para condições adversas, sem dispensar vigilância."
         },
         {
           "id": "C",
-          "label": "Porque torna desnecessária a vigilância durante o verão."
+          "label": "Dispensar a vigilância durante o verão."
         }
       ],
       "correctAnswer": "B",
-      "explanation": "A prevenção reduz o risco e ajuda a preparar a floresta, mas não elimina a necessidade de vigilância."
+      "explanation": "A prevenção ajuda a reduzir o risco e a preparar a serra, mas não elimina o perigo nem substitui a vigilância."
     },
     {
       "id": "Q_02",
-      "question": "Qual é uma consequência da limpeza intensiva no ForestGuard?",
+      "question": "Que efeito tem a limpeza intensiva no plano de prevenção?",
       "answers": [
         {
           "id": "A",
-          "label": "Aumenta a biodiversidade e o orçamento."
+          "label": "Reduz o risco imediato e aumenta a biodiversidade."
         },
         {
           "id": "B",
-          "label": "Não altera o risco nem a biodiversidade."
+          "label": "Não altera os indicadores da serra."
         },
         {
           "id": "C",
-          "label": "Reduz o risco de incêndio, mas pode prejudicar a biodiversidade."
+          "label": "Reduz o risco imediato, mas também reduz a biodiversidade."
         }
       ],
       "correctAnswer": "C",
-      "explanation": "No jogo, a limpeza intensiva reduz o risco imediato, mas também reduz a biodiversidade."
+      "explanation": "A limpeza intensiva reduz o risco de incêndio em 20 pontos, mas também reduz a biodiversidade em 10. Por isso, a escolha tem benefícios e custos ambientais."
     },
     {
       "id": "Q_03",
-      "question": "Que efeito tem a gestão em mosaico escolhida no início do jogo quando chega a seca?",
+      "question": "Quando chega a seca, o que acontece se tiveres escolhido a gestão em mosaico?",
       "answers": [
         {
           "id": "A",
-          "label": "Atenua o aumento do risco de incêndio e melhora a resiliência."
+          "label": "Reduz parte do aumento do risco e reforça a resiliência."
         },
         {
           "id": "B",
-          "label": "Aumenta o risco de incêndio e reduz a resiliência."
+          "label": "Aumenta ainda mais o risco e reduz a resiliência."
         },
         {
           "id": "C",
-          "label": "Não tem qualquer efeito sobre os indicadores."
+          "label": "Não tem efeitos depois de ser escolhida."
         }
       ],
       "correctAnswer": "A",
-      "explanation": "A gestão em mosaico tem benefícios a longo prazo que ajudam a atenuar o impacto da seca."
+      "explanation": "Na chegada da seca, a gestão em mosaico reduz o risco em 15 pontos e aumenta a resiliência em 10. Estes efeitos ajudam a compensar parte do impacto da seca."
     }
   ],
   "gameHistory": [
@@ -568,6 +568,74 @@
       "completed": true,
       "createdAt": "2026-12-28T17:07:58.207Z",
       "id": "zvsb-gaO3vM"
+    },
+    {
+      "eventId": "9d883243-d47e-440c-bca4-d572f47eef07_decision_NO_01",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "9d883243-d47e-440c-bca4-d572f47eef07",
+      "entryType": "decision",
+      "nodeId": "NO_01",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "A",
+      "label": "Fazer limpeza intensiva",
+      "cost": 25,
+      "before": {
+        "budget": 100,
+        "fireRisk": 55,
+        "biodiversity": 60,
+        "communityTrust": 50,
+        "resilience": 40,
+        "userPoints": 0
+      },
+      "after": {
+        "budget": 75,
+        "fireRisk": 35,
+        "biodiversity": 50,
+        "communityTrust": 55,
+        "resilience": 40,
+        "userPoints": 10
+      },
+      "points": 10,
+      "playerLevel": "Vigilante",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2027-01-01T20:26:11.993Z",
+      "id": "4ncAoJzM-4Q"
+    },
+    {
+      "eventId": "9d883243-d47e-440c-bca4-d572f47eef07_decision_NO_02",
+      "userId": "Kl-nl5wqBgI",
+      "gameId": "9d883243-d47e-440c-bca4-d572f47eef07",
+      "entryType": "decision",
+      "nodeId": "NO_02",
+      "sourceNodeId": null,
+      "plan": null,
+      "choiceId": "C",
+      "label": "Adiar novas medidas nesta zona",
+      "cost": 0,
+      "before": {
+        "budget": 75,
+        "fireRisk": 35,
+        "biodiversity": 50,
+        "communityTrust": 55,
+        "resilience": 40,
+        "userPoints": 10
+      },
+      "after": {
+        "budget": 75,
+        "fireRisk": 40,
+        "biodiversity": 50,
+        "communityTrust": 55,
+        "resilience": 40,
+        "userPoints": 20
+      },
+      "points": 20,
+      "playerLevel": "Gestor",
+      "ending": null,
+      "completed": false,
+      "createdAt": "2027-01-01T20:26:41.223Z",
+      "id": "0r5qwTaHSPQ"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

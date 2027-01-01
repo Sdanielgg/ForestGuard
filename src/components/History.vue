@@ -1,7 +1,9 @@
 <template>
   <section class="history">
     <h2>Histórico</h2>
-    <button @click="toggleHistory">{{ open ? 'Fechar histórico' : 'Consultar histórico' }}</button>
+    <button class="btn btn--secondary history__toggle" @click="toggleHistory">
+      {{ open ? 'Fechar histórico' : 'Consultar histórico' }}
+    </button>
 
     <div v-if="open">
       <p v-if="gameStore.decisionHistory.length === 0">Ainda não existem decisões registadas.</p>
@@ -15,7 +17,7 @@
             </li>
           </ul>
 
-          <div v-if="entry.type === 'delayed_effect'">
+          <div v-if="entry.type === 'delayed_effect'" class="history__cause">
             <label :for="`cause-${entry.id}`">Que decisão determinou este efeito do plano?</label>
             <select :id="`cause-${entry.id}`" v-model="selectedSources[entry.id]">
               <option value="">Seleciona uma decisão</option>
@@ -23,7 +25,7 @@
                 {{ source.nodeId }} — {{ source.label }}
               </option>
             </select>
-            <button :disabled="!selectedSources[entry.id]" @click="linkCause(entry)">
+            <button class="btn btn--secondary" :disabled="!selectedSources[entry.id]" @click="linkCause(entry)">
               Confirmar relação
             </button>
             <p v-if="linkFor(entry)">

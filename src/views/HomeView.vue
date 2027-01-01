@@ -100,12 +100,18 @@
                 v-if="canContinueGame(game)"
                 class="btn game-history-card__button"
                 type="button"
+                aria-label="Continuar partida"
                 @click="continueGame"
               >
                 Continuar partida
                 <span aria-hidden="true">→</span>
               </button>
-              <button class="btn btn--secondary game-history-card__button" type="button" @click="openGameDetails(game)">
+              <button
+                class="btn btn--secondary game-history-card__button"
+                type="button"
+                aria-label="Mais detalhes"
+                @click="openGameDetails(game)"
+              >
                 Mais detalhes
                 <span aria-hidden="true">→</span>
               </button>

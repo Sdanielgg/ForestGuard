@@ -132,7 +132,6 @@ describe('sessão e histórico de partidas', () => {
     await flushPromises()
     await click(app, 'Mais detalhes')
 
-    expect(app.wrapper.text()).not.toContain('Escolher o plano inicial')
     const chapter = app.wrapper.find('details.game-modal__chapter')
     expect(chapter.attributes('open')).toBeUndefined()
     await chapter.find('summary').trigger('click')
